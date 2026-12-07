@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      # Demonstration credentials, for a local database only.
+      POSTGRES_DB: gdpr
+      POSTGRES_USER: gdpr
+      POSTGRES_PASSWORD: gdpr
+    ports:
+      - "5433:5432"
+  vault:
+    image: hashicorp/vault:1.21
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: demo-root-token
+    ports:
+      - "8200:8200"
+  vault-setup:
+    image: hashicorp/vault:1.21
+    environment:
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN: demo-root-token
+    depends_on:
+      - vault
+    restart: on-failure
+    entrypoint: ["vault", "secrets", "enable", "transit"]

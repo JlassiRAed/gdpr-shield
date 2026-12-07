@@ -1,0 +1,29 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/gdpr
+    username: gdpr
+    password: gdpr
+  jpa:
+    hibernate:
+      # Creates the tables for this demonstration, including gdpr_subject_key. Use migrations otherwise.
+      ddl-auto: update
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/demo
+
+gdpr:
+  security:
+    issuers:
+      - uri: http://localhost:8080/realms/demo
+        tenant: demo
+  vault:
+    address: http://localhost:8200
+    # Public demonstration token of the local development server. Use token-file otherwise.
+    token: ${VAULT_TOKEN:demo-root-token}
+    # Each subject has its own key inside Vault, which also encrypts the data.
+    mode: delegated

@@ -1,0 +1,15 @@
+spring:
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5433/gdpr
+    username: gdpr
+    password: gdpr
+  sql:
+    init:
+      # Creates the tables for this demonstration. Use migrations otherwise.
+      mode: always
+      schema-locations: classpath:schema.sql,classpath:io/github/jlassiraed/gdpr/adapter/r2dbc/schema.sql
+
+gdpr:
+  local:
+    # Public demonstration value, not a secret. Set GDPR_KEY_ENCRYPTION_KEY for anything else.
+    key-encryption-key: ${GDPR_KEY_ENCRYPTION_KEY:ZGVtby1rZXktbm90LWEtc2VjcmV0LTAxMjM0NTY3ODk=}

@@ -1,0 +1,41 @@
+# Effacement : fonctionnement et garanties
+
+## Ce que fait `gdpr.forget(subjectId)`
+
+1. Enregistre la demande (`REQUESTED`, puis `PROCESSING`).
+2. Détruit la clé de la personne et pose une trace définitive : aucune nouvelle clé ne sera créée.
+3. Exécute les `ErasureStep` déclarés (index, fichiers, systèmes tiers).
+4. Enregistre le résultat : `COMPLETED`, `PARTIALLY_COMPLETED` (une étape a échoué) ou `FAILED` (la clé n'a pas été détruite).
+
+Tout résultat autre que `COMPLETED` lève `ErasureIncompleteException`. `gdpr.retryErasures()` relance les demandes inachevées ; l'appeler périodiquement.
+
+Les enregistrements sont conservés par un `ErasureRepository`, obligatoire dans `DefaultGdpr.builder(cipher, erasureRepository)`. Avec Spring Boot, les adaptateurs JPA, JDBC ou MongoDB en fournissent un ; à défaut, ils restent en mémoire (avertissement au démarrage) et une demande inachevée n'est plus relancée après un redémarrage.
+
+L'enregistrement (`ErasureRecord`) est la preuve technique : identifiant, dates, nombre de tentatives, noms des étapes en échec. Il ne contient aucune donnée personnelle autre que l'identifiant déjà présent dans la trace.
+
+## Ce que l'effacement ne garantit pas
+
+| Situation | Conséquence |
+|---|---|
+| Sauvegarde ou réplique de la table des clés | La clé enveloppée y existe encore tant que la copie existe |
+| Mode `delegated` (Vault Transit) | La clé est supprimée dans Vault ; ses sauvegardes à lui restent à gérer |
+| Provider avec récupération (`ProviderCapability.RECOVERY`) | Concerne la KEK, pas les clés par personne. Capacité seulement signalée (indicateur de santé) : la bibliothèque n'en tient pas compte |
+| Clé en cache dans une instance | Inaccessible dès l'effacement, retirée de la mémoire à l'expiration |
+| Valeurs déjà déchiffrées par l'application | Hors de portée de la bibliothèque |
+
+Supprimer des données et détruire une clé sont deux actions distinctes.
+
+## Plusieurs instances
+
+Aucune synchronisation n'est nécessaire : chaque opération relit la trace d'effacement dans le stockage partagé des clés. Le cache ne conserve que le résultat du déballage d'une clé.
+
+## Restauration d'une sauvegarde
+
+Restaurer la base ramène les clés effacées après la sauvegarde **et** fait disparaître leurs traces. Procédure :
+
+1. Conserver la liste des effacements **hors** de la base sauvegardée (par exemple depuis les événements d'audit).
+2. Après une restauration, et avant de rouvrir le service, rappeler `forget` pour chaque personne de cette liste. L'opération est idempotente.
+
+## Rotation de la clé principale (KEK)
+
+Ajouter la nouvelle clé, garder l'ancienne dans `gdpr.local.previous-key-encryption-keys`, exécuter `new KeyRotation(provider, repository).rewrapAll()`, puis retirer l'ancienne. Les données ne sont pas rechiffrées. Mode enveloppe uniquement : en mode `delegated`, Vault fait tourner ses propres clés.

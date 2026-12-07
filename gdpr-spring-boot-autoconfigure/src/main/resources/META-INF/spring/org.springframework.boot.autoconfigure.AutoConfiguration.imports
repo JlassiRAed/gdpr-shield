@@ -1,0 +1,13 @@
+io.github.jlassiraed.gdpr.autoconfigure.GdprAutoConfiguration
+io.github.jlassiraed.gdpr.autoconfigure.GdprJpaAutoConfiguration
+io.github.jlassiraed.gdpr.autoconfigure.GdprJdbcAutoConfiguration
+io.github.jlassiraed.gdpr.autoconfigure.GdprMongoAutoConfiguration
+io.github.jlassiraed.gdpr.autoconfigure.GdprSecurityAutoConfiguration
+io.github.jlassiraed.gdpr.autoconfigure.GdprVaultAutoConfiguration
+io.github.jlassiraed.gdpr.autoconfigure.GdprAzureAutoConfiguration
+io.github.jlassiraed.gdpr.autoconfigure.GdprAccessAutoConfiguration
+io.github.jlassiraed.gdpr.autoconfigure.GdprObservabilityAutoConfiguration
+io.github.jlassiraed.gdpr.autoconfigure.GdprR2dbcAutoConfiguration
+io.github.jlassiraed.gdpr.autoconfigure.GdprPersistenceToolsAutoConfiguration
+io.github.jlassiraed.gdpr.autoconfigure.GdprAwsAutoConfiguration
+io.github.jlassiraed.gdpr.autoconfigure.GdprGcpAutoConfiguration

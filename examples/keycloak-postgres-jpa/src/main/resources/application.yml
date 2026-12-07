@@ -1,0 +1,26 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/gdpr
+    username: gdpr
+    password: gdpr
+  jpa:
+    hibernate:
+      # Creates the tables for this demonstration, including gdpr_subject_key. Use migrations otherwise.
+      ddl-auto: update
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/demo
+
+gdpr:
+  security:
+    issuers:
+      - uri: http://localhost:8080/realms/demo
+        tenant: demo
+  local:
+    # Public demonstration value, not a secret. Set GDPR_KEY_ENCRYPTION_KEY for anything else.
+    key-encryption-key: ${GDPR_KEY_ENCRYPTION_KEY:ZGVtby1rZXktbm90LWEtc2VjcmV0LTAxMjM0NTY3ODk=}

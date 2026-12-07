@@ -1,0 +1,26 @@
+{
+  "version.label": {
+    "message": "Next",
+    "description": "The label for version current"
+  },
+  "sidebar.docs.category.Démarrer": {
+    "message": "Getting started",
+    "description": "The label for category 'Démarrer' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.Guide d'utilisation": {
+    "message": "User guide",
+    "description": "The label for category 'Guide d'utilisation' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.Intégrations": {
+    "message": "Integrations",
+    "description": "The label for category 'Intégrations' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.Fonctions": {
+    "message": "Features",
+    "description": "The label for category 'Fonctions' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.Référence": {
+    "message": "Reference",
+    "description": "The label for category 'Référence' in sidebar 'docs'"
+  }
+}

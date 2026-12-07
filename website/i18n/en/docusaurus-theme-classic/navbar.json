@@ -1,0 +1,22 @@
+{
+  "title": {
+    "message": "Spring GDPR",
+    "description": "The title in the navbar"
+  },
+  "item.label.Démarrer": {
+    "message": "Getting started",
+    "description": "Navbar item with label Démarrer"
+  },
+  "item.label.Exemples": {
+    "message": "Examples",
+    "description": "Navbar item with label Exemples"
+  },
+  "item.label.Avec une IA": {
+    "message": "With an AI",
+    "description": "Navbar item with label Avec une IA"
+  },
+  "item.label.llms.txt": {
+    "message": "llms.txt",
+    "description": "Navbar item with label llms.txt"
+  }
+}

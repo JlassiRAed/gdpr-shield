@@ -1,0 +1,32 @@
+# Sécurité : garanties et limites
+
+## Chiffrement
+
+- AES-256-GCM, un nonce neuf à chaque appel, une clé de données par personne.
+- Un échec bloque l'opération : aucune valeur n'est écrite en clair à la place.
+- Les messages d'erreur ne contiennent ni valeur personnelle ni clé.
+- Avec le provider local, la sécurité repose sur le secret de la clé principale : la fournir par un gestionnaire de secrets, jamais dans le dépôt.
+
+La bibliothèque n'a fait l'objet d'aucun audit de sécurité externe.
+
+## Recherche sur les données chiffrées (index aveugle)
+
+- Comparaison exacte uniquement : ni tri, ni préfixe, ni intervalle. La valeur doit être écrite exactement comme lors de sa protection.
+- Une empreinte révèle quelles lignes portent la même valeur. Éviter les champs à peu de valeurs possibles (booléen, genre, pays).
+- La clé d'index est indépendante des clés de chiffrement. Qui la détient peut tester des valeurs candidates.
+- **`forget` ne supprime pas les empreintes.** L'application doit les effacer avec un `ErasureStep`.
+- Après changement de clé, garder l'ancienne dans `gdpr.blind-index.previous-keys` jusqu'à ce que les données soient réenregistrées.
+
+## Contournements possibles
+
+| Voie | Effet |
+|---|---|
+| SQL natif, mises à jour en masse JPQL | lisent et écrivent sans protection |
+| MyBatis avec paramètres séparés, `Map` ou liste | valeurs écrites en clair |
+| Champ sans `@PersonalData` | non protégé ; contrôler avec `PersonalDataInventory` |
+
+## Accès
+
+`forget`, `retryErasures` et `export` ne sont contrôlés que si `gdpr.security.erasure-authority` et `gdpr.security.export-authority` sont définis. Le contrôle passe par le port `AccessPolicy` : une application peut déclarer son propre bean `AccessPolicy` pour une autre règle. Un refus lève l'`AccessDeniedException` de Spring Security, avant toute action et tout audit. L'utilisateur connecté n'est jamais supposé propriétaire des données.
+
+Voir aussi [effacement](erasure.md).

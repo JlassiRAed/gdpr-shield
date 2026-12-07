@@ -1,0 +1,10 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      # Demonstration credentials, for a local database only.
+      POSTGRES_DB: gdpr
+      POSTGRES_USER: gdpr
+      POSTGRES_PASSWORD: gdpr
+    ports:
+      - "5433:5432"

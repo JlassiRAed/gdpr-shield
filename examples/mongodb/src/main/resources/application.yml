@@ -1,0 +1,8 @@
+spring:
+  mongodb:
+    uri: mongodb://localhost:27017/gdpr
+
+gdpr:
+  local:
+    # Public demonstration value, not a secret. Set GDPR_KEY_ENCRYPTION_KEY for anything else.
+    key-encryption-key: ${GDPR_KEY_ENCRYPTION_KEY:ZGVtby1rZXktbm90LWEtc2VjcmV0LTAxMjM0NTY3ODk=}

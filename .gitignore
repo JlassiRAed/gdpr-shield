@@ -1,0 +1,13 @@
+target/
+.idea/
+*.iml
+.vscode/
+.env
+.claude/settings.local.json
+.claude/**
+
+# Documentation site
+website/node_modules/
+website/build/
+website/.docusaurus/
+website/static/llms*.txt

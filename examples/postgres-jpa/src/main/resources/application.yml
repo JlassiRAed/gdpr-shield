@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/gdpr
+    username: gdpr
+    password: gdpr
+  jpa:
+    hibernate:
+      # Creates the tables for this demonstration, including gdpr_subject_key. Use migrations otherwise.
+      ddl-auto: update
+
+gdpr:
+  local:
+    # Public demonstration value, not a secret. Set GDPR_KEY_ENCRYPTION_KEY for anything else.
+    key-encryption-key: ${GDPR_KEY_ENCRYPTION_KEY:ZGVtby1rZXktbm90LWEtc2VjcmV0LTAxMjM0NTY3ODk=}
+  blind-index:
+    # Public demonstration value, independent of the encryption key.
+    key: ${GDPR_BLIND_INDEX_KEY:ZGVtby1pbmRleC1rZXktbm90LXNlY3JldC0wMTIzNDU=}

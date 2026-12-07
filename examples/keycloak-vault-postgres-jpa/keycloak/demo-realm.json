@@ -1,0 +1,22 @@
+{
+  "realm": "demo",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "demo-app",
+      "publicClient": true,
+      "directAccessGrantsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "jane",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Jane",
+      "lastName": "Example",
+      "email": "jane@example.com",
+      "credentials": [{ "type": "password", "value": "jane" }]
+    }
+  ]
+}

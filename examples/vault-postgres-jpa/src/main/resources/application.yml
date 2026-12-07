@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/gdpr
+    username: gdpr
+    password: gdpr
+  jpa:
+    hibernate:
+      # Creates the tables for this demonstration, including gdpr_subject_key. Use migrations otherwise.
+      ddl-auto: update
+
+gdpr:
+  vault:
+    address: http://localhost:8200
+    # Public demonstration token of the local development server. Use token-file otherwise.
+    token: ${VAULT_TOKEN:demo-root-token}
+    # Each subject has its own key inside Vault, which also encrypts the data.
+    mode: delegated
