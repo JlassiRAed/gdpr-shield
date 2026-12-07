@@ -1,5 +1,5 @@
 {
-  "name": "spring-gdpr-docs",
+  "name": "gdpr-shield-docs",
   "private": true,
   "scripts": {
     "llms": "node scripts/generate-llms.js",

@@ -6,12 +6,12 @@
 
     <parent>
         <groupId>io.github.jlassiraed</groupId>
-        <artifactId>spring-gdpr</artifactId>
+        <artifactId>gdpr-shield</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>gdpr-spring-boot-starter</artifactId>
-    <description>Single dependency to use Spring GDPR with Spring Boot</description>
+    <description>Single dependency to use GDPR Shield with Spring Boot</description>
 
     <dependencies>
         <dependency>

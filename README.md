@@ -1,6 +1,6 @@
-# Spring GDPR
+# GDPR Shield
 
-Bibliothèque Java / Spring Boot qui protège les données personnelles : chiffrement des champs, une clé par personne et effacement cryptographique.
+Bibliothèque Java, avec ou sans Spring Boot, qui protège les données personnelles : chiffrement des champs, une clé par personne et effacement cryptographique.
 
 > **En développement (0.1.0-SNAPSHOT), non publiée sur Maven Central, sous licence [Apache-2.0](LICENSE).** La plupart des intégrations ne sont testées qu'avec des doublures : lire la [matrice de compatibilité](documentation/compatibility.md) avant tout usage réel.
 

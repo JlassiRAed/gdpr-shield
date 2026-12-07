@@ -5,13 +5,13 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>io.github.jlassiraed</groupId>
-    <artifactId>spring-gdpr</artifactId>
+    <artifactId>gdpr-shield</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>Spring GDPR</name>
-    <description>Personal data protection for Java and Spring Boot applications</description>
-    <url>https://github.com/JlassiRAed/spring-gdpr</url>
+    <name>GDPR Shield</name>
+    <description>Personal data protection for Java applications, with optional Spring Boot support</description>
+    <url>https://github.com/JlassiRAed/gdpr-shield</url>
 
     <licenses>
         <license>
@@ -30,9 +30,9 @@
     </developers>
 
     <scm>
-        <connection>scm:git:https://github.com/JlassiRAed/spring-gdpr.git</connection>
-        <developerConnection>scm:git:git@github.com:JlassiRAed/spring-gdpr.git</developerConnection>
-        <url>https://github.com/JlassiRAed/spring-gdpr</url>
+        <connection>scm:git:https://github.com/JlassiRAed/gdpr-shield.git</connection>
+        <developerConnection>scm:git:git@github.com:JlassiRAed/gdpr-shield.git</developerConnection>
+        <url>https://github.com/JlassiRAed/gdpr-shield</url>
     </scm>
 
     <modules>
@@ -222,7 +222,7 @@
                             <rules>
                                 <requireJavaVersion>
                                     <version>[23,)</version>
-                                    <message>Spring GDPR is built with Java 23 or later.</message>
+                                    <message>GDPR Shield is built with Java 23 or later.</message>
                                 </requireJavaVersion>
                             </rules>
                         </configuration>

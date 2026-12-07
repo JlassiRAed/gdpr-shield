@@ -17,19 +17,19 @@
 
     <properties>
         <java.version>23</java.version>
-        <spring-gdpr.version>0.1.0-SNAPSHOT</spring-gdpr.version>
+        <gdpr-shield.version>0.1.0-SNAPSHOT</gdpr-shield.version>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>io.github.jlassiraed</groupId>
             <artifactId>gdpr-spring-boot-starter</artifactId>
-            <version>${spring-gdpr.version}</version>
+            <version>${gdpr-shield.version}</version>
         </dependency>
         <dependency>
             <groupId>io.github.jlassiraed</groupId>
             <artifactId>gdpr-adapter-r2dbc</artifactId>
-            <version>${spring-gdpr.version}</version>
+            <version>${gdpr-shield.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

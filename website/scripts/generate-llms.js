@@ -16,7 +16,7 @@ function main() {
     return { url, title: field('title'), description: field('description'), body: body.trim() };
   });
 
-  const summary = '# Spring GDPR\n\n> Bibliothèque Java / Spring Boot qui chiffre les données personnelles, '
+  const summary = '# GDPR Shield\n\n> Bibliothèque Java, avec ou sans Spring Boot, qui chiffre les données personnelles, '
     + 'avec une clé par personne et un effacement cryptographique. Version 0.1.0-SNAPSHOT, non publiée.\n';
   const index = pages.map((page) => `- [${page.title}](${page.url}): ${page.description}`).join('\n');
   const full = pages.map((page) => `<!-- ${page.url} -->\n${page.body}`).join('\n\n---\n\n');

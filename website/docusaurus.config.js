@@ -2,7 +2,7 @@
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'Spring GDPR',
+  title: 'GDPR Shield',
   tagline: 'Protéger les données personnelles en Java et Spring Boot',
   // To be changed once the site is published.
   url: 'http://localhost:3000',
@@ -35,7 +35,7 @@ const config = {
   ],
   themeConfig: {
     navbar: {
-      title: 'Spring GDPR',
+      title: 'GDPR Shield',
       items: [
         { to: '/demarrage/installation', label: 'Démarrer', position: 'left' },
         { to: '/exemples', label: 'Exemples', position: 'left' },

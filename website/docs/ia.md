@@ -3,7 +3,7 @@ title: Avec une IA
 description: llms.txt et instructions à copier pour les assistants de code.
 ---
 
-# Utiliser Spring GDPR avec une IA
+# Utiliser GDPR Shield avec une IA
 
 Un assistant de code ne connaît pas cette bibliothèque. Donnez-lui sa documentation.
 
@@ -21,7 +21,7 @@ Ils sont générés à partir de ces pages à chaque construction du site.
 Copiez ce bloc dans `CLAUDE.md`, `AGENTS.md` ou le fichier d'instructions de votre outil.
 
 ````markdown
-## Données personnelles : Spring GDPR
+## Données personnelles : GDPR Shield
 
 - Dépendance : io.github.jlassiraed:gdpr-spring-boot-starter:0.1.0-SNAPSHOT (non publiée : `mvn install` d'abord). Java 23.
 - Tout champ personnel porte @PersonalData ; la classe porte @DataSubjectId("champ") ou un champ @BelongsToSubject.
@@ -44,7 +44,7 @@ Joignez `llms-full.txt`, puis utilisez l'une de ces demandes.
 **Intégrer la bibliothèque**
 
 ```text
-À partir de la documentation Spring GDPR jointe, ajoute la bibliothèque à mon application Spring Boot.
+À partir de la documentation GDPR Shield jointe, ajoute la bibliothèque à mon application Spring Boot.
 Indique les dépendances, la configuration et les tables à créer, et explique pourquoi chaque étape.
 N'utilise que ce qui figure dans la documentation. Ne mets aucun secret dans les fichiers.
 ```
@@ -52,7 +52,7 @@ N'utilise que ce qui figure dans la documentation. Ne mets aucun secret dans les
 **Annoter les entités**
 
 ```text
-Analyse mes entités et propose les annotations Spring GDPR. Présente un tableau : champ, donnée
+Analyse mes entités et propose les annotations GDPR Shield. Présente un tableau : champ, donnée
 personnelle ou non, annotation, taille de colonne, raison. Signale les requêtes qui contourneraient
 le chiffrement. N'applique rien avant ma validation.
 ```
@@ -60,14 +60,14 @@ le chiffrement. N'applique rien avant ma validation.
 **Préparer une migration**
 
 ```text
-Avec la documentation Spring GDPR jointe, prépare la migration de mes données en clair :
+Avec la documentation GDPR Shield jointe, prépare la migration de mes données en clair :
 MigrationSource, MigrationCheckpoint, ordre des opérations, simulation avec scan et plan de retour arrière.
 ```
 
 **Relire avant production**
 
 ```text
-Compare mon projet à la liste de contrôle avant production de Spring GDPR. Pour chaque point,
+Compare mon projet à la liste de contrôle avant production de GDPR Shield. Pour chaque point,
 réponds respecté, non respecté ou impossible à vérifier, avec le fichier et la ligne.
 ```
 

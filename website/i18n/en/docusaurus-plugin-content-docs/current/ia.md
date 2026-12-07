@@ -3,7 +3,7 @@ title: With an AI
 description: llms.txt and instructions to copy for coding assistants.
 ---
 
-# Using Spring GDPR with an AI
+# Using GDPR Shield with an AI
 
 A coding assistant does not know this library. Give it the documentation.
 
@@ -21,7 +21,7 @@ They are generated from the **French** pages every time the site is built.
 Copy this block into `CLAUDE.md`, `AGENTS.md` or your tool's instruction file.
 
 ````markdown
-## Personal data: Spring GDPR
+## Personal data: GDPR Shield
 
 - Dependency: io.github.jlassiraed:gdpr-spring-boot-starter:0.1.0-SNAPSHOT (not published: `mvn install` first). Java 23.
 - Every personal field carries @PersonalData; the class carries @DataSubjectId("field") or a @BelongsToSubject field.
@@ -44,7 +44,7 @@ Attach `llms-full.txt`, then use one of these requests.
 **Integrate the library**
 
 ```text
-Based on the attached Spring GDPR documentation, add the library to my Spring Boot application.
+Based on the attached GDPR Shield documentation, add the library to my Spring Boot application.
 List the dependencies, configuration and tables to create, and explain why for each step.
 Use only what is in the documentation. Put no secret in the files.
 ```
@@ -52,7 +52,7 @@ Use only what is in the documentation. Put no secret in the files.
 **Annotate the entities**
 
 ```text
-Analyse my entities and propose Spring GDPR annotations. Present a table: field, personal data
+Analyse my entities and propose GDPR Shield annotations. Present a table: field, personal data
 or not, annotation, column size, reason. Flag the queries that would bypass encryption.
 Apply nothing before I approve.
 ```
@@ -60,14 +60,14 @@ Apply nothing before I approve.
 **Prepare a migration**
 
 ```text
-With the attached Spring GDPR documentation, prepare the migration of my clear data:
+With the attached GDPR Shield documentation, prepare the migration of my clear data:
 MigrationSource, MigrationCheckpoint, order of operations, simulation with scan and rollback plan.
 ```
 
 **Review before production**
 
 ```text
-Compare my project to the Spring GDPR pre-production checklist. For each point, answer met,
+Compare my project to the GDPR Shield pre-production checklist. For each point, answer met,
 not met or impossible to verify, with the file and line.
 ```
 

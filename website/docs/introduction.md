@@ -1,12 +1,12 @@
 ---
 slug: /
 title: Introduction
-description: Ce que fait Spring GDPR, pourquoi l'utiliser et quand ne pas l'utiliser.
+description: Ce que fait GDPR Shield, pourquoi l'utiliser et quand ne pas l'utiliser.
 ---
 
-# Spring GDPR
+# GDPR Shield
 
-Spring GDPR est une bibliothèque Java / Spring Boot qui protège les données personnelles : elle **chiffre les champs sensibles**, avec **une clé par personne**, et permet de rendre les données d'une personne **illisibles** en détruisant sa clé.
+GDPR Shield est une bibliothèque Java, avec ou sans Spring Boot, qui protège les données personnelles : elle **chiffre les champs sensibles**, avec **une clé par personne**, et permet de rendre les données d'une personne **illisibles** en détruisant sa clé.
 
 :::warning État du projet
 Version `0.1.0-SNAPSHOT` : non publiée sur Maven Central, sans licence choisie et sans audit de sécurité externe. La plupart des intégrations ne sont testées qu'avec des doublures. Lisez la [compatibilité](reference/compatibilite.md) avant tout usage réel.
@@ -16,7 +16,7 @@ Version `0.1.0-SNAPSHOT` : non publiée sur Maven Central, sans licence choisie 
 
 Une application stocke des e-mails, des noms, des adresses. Trois difficultés reviennent :
 
-| Difficulté | Sans la bibliothèque | Avec Spring GDPR |
+| Difficulté | Sans la bibliothèque | Avec GDPR Shield |
 |---|---|---|
 | Une base ou une sauvegarde fuit | Les valeurs sont lisibles | Les champs annotés sont chiffrés |
 | Une personne demande l'effacement (article 17 du RGPD) | Il faut retrouver chaque copie, sauvegardes comprises | La destruction de sa clé rend ses valeurs chiffrées illisibles |

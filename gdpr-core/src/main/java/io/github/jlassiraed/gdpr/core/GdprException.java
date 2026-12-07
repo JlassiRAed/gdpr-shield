@@ -1,7 +1,7 @@
 package io.github.jlassiraed.gdpr.core;
 
 /**
- * Root of all Spring GDPR errors. Messages must never contain personal data or key material.
+ * Root of all GDPR Shield errors. Messages must never contain personal data or key material.
  */
 public class GdprException extends RuntimeException {
 

@@ -33,7 +33,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Assembles Spring GDPR. Every bean can be replaced by declaring one of the same type. */
+/** Assembles GDPR Shield. Every bean can be replaced by declaring one of the same type. */
 @AutoConfiguration
 @EnableConfigurationProperties(GdprProperties.class)
 public class GdprAutoConfiguration {
@@ -70,7 +70,7 @@ public class GdprAutoConfiguration {
     @ConditionalOnMissingBean
     ErasureRepository erasureRepository() {
         LOGGER.log(System.Logger.Level.WARNING,
-                "Spring GDPR keeps erasure records in memory: unfinished erasures are not retried after a"
+                "GDPR Shield keeps erasure records in memory: unfinished erasures are not retried after a"
                         + " restart. Declare an ErasureRepository bean to store them.");
         return new InMemoryErasureRepository();
     }
@@ -139,7 +139,7 @@ public class GdprAutoConfiguration {
         @ConditionalOnMissingBean
         SubjectKeyRepository subjectKeyRepository() {
             LOGGER.log(System.Logger.Level.WARNING,
-                    "Spring GDPR keeps keys in memory: protected data becomes unreadable after a restart."
+                    "GDPR Shield keeps keys in memory: protected data becomes unreadable after a restart."
                             + " Declare a SubjectKeyRepository bean to store them.");
             return new InMemorySubjectKeyRepository();
         }

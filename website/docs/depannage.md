@@ -10,7 +10,7 @@ description: Erreurs fréquentes, causes et solutions.
 | `Set gdpr.local.key-encryption-key ...` au démarrage | Aucune clé ni KMS | Définir la propriété ou déclarer un `KeyManagementProvider` |
 | `gdpr.local.key-encryption-key is not valid Base64` | Valeur mal encodée | Regénérer la clé |
 | `The key encryption key must be 256 bits long` | Longueur incorrecte | Utiliser 32 octets |
-| `Spring GDPR keeps keys in memory` | Pas de dépôt persistant | Ajouter JPA, JDBC ou MongoDB |
+| `GDPR Shield keeps keys in memory` | Pas de dépôt persistant | Ajouter JPA, JDBC ou MongoDB |
 | `No data subject can be determined` | Propriétaire inconnu | Voir [Propriétaire](guide/proprietaire.md) ; vérifier que l'identifiant n'est pas nul |
 | `@DataSubjectId` ignoré | Un bean `DataSubjectResolver` ou `SubjectContext` le remplace | Retirer le bean ou l'étendre |
 | `... is not a String and needs storedIn` | Type non texte | Ajouter un champ compagnon |

@@ -1,13 +1,13 @@
 # Politique de sécurité
 
-Spring GDPR protège des données personnelles : une faille peut exposer des données réelles. Merci de la signaler de façon responsable.
+GDPR Shield protège des données personnelles : une faille peut exposer des données réelles. Merci de la signaler de façon responsable.
 
 ## Signaler une vulnérabilité
 
 **Ne publiez pas de faille dans une issue publique.**
 
 Utilisez le signalement privé de GitHub : onglet **Security** du dépôt, puis **Report a vulnerability**
-(<https://github.com/JlassiRAed/spring-gdpr/security/advisories/new>).
+(<https://github.com/JlassiRAed/gdpr-shield/security/advisories/new>).
 
 Indiquez la version concernée, les étapes de reproduction et l'impact. N'incluez aucune donnée personnelle réelle ni aucune clé réelle.
 

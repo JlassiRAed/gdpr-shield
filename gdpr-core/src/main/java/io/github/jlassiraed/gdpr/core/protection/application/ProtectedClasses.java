@@ -158,7 +158,7 @@ final class ProtectedClasses {
 
     private static Field accessible(Field field) {
         if (!field.trySetAccessible()) {
-            throw invalid(field, "is not accessible: open its package to Spring GDPR");
+            throw invalid(field, "is not accessible: open its package to GDPR Shield");
         }
         return field;
     }

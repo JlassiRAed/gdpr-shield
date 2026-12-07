@@ -11,24 +11,24 @@
     <properties>
         <maven.compiler.release>23</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <spring-gdpr.version>0.1.0-SNAPSHOT</spring-gdpr.version>
+        <gdpr-shield.version>0.1.0-SNAPSHOT</gdpr-shield.version>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>io.github.jlassiraed</groupId>
             <artifactId>gdpr-core</artifactId>
-            <version>${spring-gdpr.version}</version>
+            <version>${gdpr-shield.version}</version>
         </dependency>
         <dependency>
             <groupId>io.github.jlassiraed</groupId>
             <artifactId>gdpr-crypto</artifactId>
-            <version>${spring-gdpr.version}</version>
+            <version>${gdpr-shield.version}</version>
         </dependency>
         <dependency>
             <groupId>io.github.jlassiraed</groupId>
             <artifactId>gdpr-provider-local</artifactId>
-            <version>${spring-gdpr.version}</version>
+            <version>${gdpr-shield.version}</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
