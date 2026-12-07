@@ -1,8 +1,11 @@
 // Builds llms.txt (index) and llms-full.txt (whole documentation) from the pages, in sidebar order.
 const fs = require('node:fs');
+const site = require('../site.js');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
+// llms.txt is read outside the site: its links must be absolute.
+const siteUrl = site.url + site.baseUrl.replace(/\/$/, '');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
 
 function main() {
@@ -18,7 +21,7 @@ function main() {
 
   const summary = '# GDPR Shield\n\n> Bibliothèque Java, avec ou sans Spring Boot, qui chiffre les données personnelles, '
     + 'avec une clé par personne et un effacement cryptographique. Version 0.1.0-SNAPSHOT, non publiée.\n';
-  const index = pages.map((page) => `- [${page.title}](${page.url}): ${page.description}`).join('\n');
+  const index = pages.map((page) => `- [${page.title}](${siteUrl}${page.url}): ${page.description}`).join('\n');
   const full = pages.map((page) => `<!-- ${page.url} -->\n${page.body}`).join('\n\n---\n\n');
 
   fs.writeFileSync(path.join(root, 'static/llms.txt'), `${summary}\n## Documentation\n\n${index}\n`);

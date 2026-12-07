@@ -11,8 +11,8 @@ Un assistant de code ne connaît pas cette bibliothèque. Donnez-lui sa document
 
 | Fichier | Contenu | Quand |
 |---|---|---|
-| [llms.txt](pathname:///llms.txt) | Index court des pages | L'outil peut ouvrir des liens |
-| [llms-full.txt](pathname:///llms-full.txt) | Toute la documentation en un fichier | À joindre à la conversation |
+| [llms.txt](pathname:///gdpr-shield/llms.txt) | Index court des pages | L'outil peut ouvrir des liens |
+| [llms-full.txt](pathname:///gdpr-shield/llms-full.txt) | Toute la documentation en un fichier | À joindre à la conversation |
 
 Ils sont générés à partir de ces pages à chaque construction du site.
 

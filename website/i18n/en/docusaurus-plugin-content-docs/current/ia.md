@@ -11,8 +11,8 @@ A coding assistant does not know this library. Give it the documentation.
 
 | File | Content | When |
 |---|---|---|
-| [llms.txt](pathname:///llms.txt) | Short index of the pages | The tool can open links |
-| [llms-full.txt](pathname:///llms-full.txt) | The whole documentation in one file | To attach to the conversation |
+| [llms.txt](pathname:///gdpr-shield/llms.txt) | Short index of the pages | The tool can open links |
+| [llms-full.txt](pathname:///gdpr-shield/llms-full.txt) | The whole documentation in one file | To attach to the conversation |
 
 They are generated from the **French** pages every time the site is built.
 
