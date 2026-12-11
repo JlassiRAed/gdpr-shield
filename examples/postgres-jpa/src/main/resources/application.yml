@@ -9,6 +9,12 @@ spring:
       ddl-auto: update
 
 gdpr:
+  # Sets the encrypted values of erased subjects to null.
+  purge:
+    enabled: true
+    # No delay, so that the demonstration shows the result. In production, keep the default of 30d.
+    delay: ${GDPR_PURGE_DELAY:0s}
+    cron: "0 0 3 * * *"
   local:
     # Public demonstration value, not a secret. Set GDPR_KEY_ENCRYPTION_KEY for anything else.
     key-encryption-key: ${GDPR_KEY_ENCRYPTION_KEY:ZGVtby1rZXktbm90LWEtc2VjcmV0LTAxMjM0NTY3ODk=}

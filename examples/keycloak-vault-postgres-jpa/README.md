@@ -41,6 +41,26 @@ Tests de l'exemple, sans Docker : `mvn -f examples/keycloak-vault-postgres-jpa/p
 - `AuthenticatedSubject` donne la personne connectée. La bibliothèque ne suppose jamais que cette personne est propriétaire des données : c'est ici le code qui le décide.
 - Les mots de passe et le jeton de démonstration ne conviennent qu'à une machine locale.
 
+## Purge des données effacées
+
+Après `DELETE /profile`, l'e-mail est illisible mais sa valeur chiffrée reste dans PostgreSQL. La purge, activée dans `application.yml`, la met à `null` 30 jours plus tard (passage tous les jours à 3 h).
+
+Pour la voir sans attendre, lancer l'application avec un délai nul et un passage toutes les 30 secondes :
+
+```shell
+GDPR_PURGE_DELAY=0s GDPR_PURGE_CRON="*/30 * * * * *" \
+  mvn -f examples/keycloak-vault-postgres-jpa/pom.xml spring-boot:run
+```
+
+Après les commandes `curl`, attendre 30 secondes puis regarder la base :
+
+```shell
+docker compose -f examples/keycloak-vault-postgres-jpa/docker-compose.yml \
+  exec postgres psql -U gdpr -c "select email from profile"
+```
+
+La colonne est vide, le journal affiche `GDPR Shield purge: 1 purged, 0 held, 0 failed`, et `GET /profile` répond `404` au lieu de `410`.
+
 ## Clés dans Vault
 
 Vault chiffre lui-même les données (mode `delegated`) : chaque personne a sa propre clé Transit, qui ne sort jamais de Vault et que `forget` supprime. La base ne garde que le nom de la clé et la trace des effacements.

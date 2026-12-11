@@ -12,6 +12,8 @@ import io.github.jlassiraed.gdpr.adapter.mongodb.key.application.MongoSubjectKey
 import io.github.jlassiraed.gdpr.adapter.mongodb.protection.application.GdprMongoCallbacks;
 import io.github.jlassiraed.gdpr.core.key.port.out.SubjectKeyRepository;
 import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
+import io.github.jlassiraed.gdpr.core.retention.port.out.RetentionHold;
+import io.github.jlassiraed.gdpr.adapter.mongodb.erasure.application.MongoErasedDataPurge;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -46,6 +48,15 @@ public class GdprMongoAutoConfiguration {
     MongoFingerprintErasure mongoFingerprintErasure(
             ObjectProvider<MongoOperations> mongo, BeanFactory beanFactory) {
         return new MongoFingerprintErasure(mongo.getObject(), () -> documentTypes(beanFactory));
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    @ConditionalOnProperty(name = "gdpr.purge.enabled", havingValue = "true")
+    MongoErasedDataPurge mongoErasedDataPurge(
+            ObjectProvider<MongoOperations> mongo, BeanFactory beanFactory, ObjectProvider<RetentionHold> holds) {
+        return new MongoErasedDataPurge(
+                mongo.getObject(), () -> documentTypes(beanFactory), holds.orderedStream().toList());
     }
 
     // Only @Document classes: embedded classes have no collection of their own to clean.

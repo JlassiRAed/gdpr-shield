@@ -12,12 +12,15 @@ import io.github.jlassiraed.gdpr.core.erasure.domain.ErasureRecord;
 import io.github.jlassiraed.gdpr.core.erasure.domain.ErasureStatus;
 import io.github.jlassiraed.gdpr.core.erasure.port.out.ErasureRepository;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.bson.Document;
+import org.bson.conversions.Bson;
 
 /** Keeps the erasure records in the collection {@code gdpr_erasure}. Instants keep milliseconds. */
 public final class MongoErasureRepository implements ErasureRepository {
@@ -37,14 +40,28 @@ public final class MongoErasureRepository implements ErasureRepository {
                 .append("requestedAt", Date.from(record.requestedAt()))
                 .append("updatedAt", Date.from(record.updatedAt()))
                 .append("attempts", record.attempts())
-                .append("failedSteps", record.failedSteps());
+                .append("failedSteps", record.failedSteps())
+                .append("purgedAt", record.purgedAt().map(Date::from).orElse(null));
         translatingErrors(() -> records.replaceOne(
                 Filters.eq("_id", record.id().toString()), stored, new ReplaceOptions().upsert(true)));
     }
 
     @Override
     public List<ErasureRecord> findUnfinished() {
-        return translatingErrors(() -> records.find(Filters.ne("status", ErasureStatus.COMPLETED.name()))
+        return find(Filters.ne("status", ErasureStatus.COMPLETED.name()));
+    }
+
+    @Override
+    public List<ErasureRecord> findPurgeable(Instant completedBefore) {
+        // A null filter also matches the records saved before purges existed.
+        return find(Filters.and(
+                Filters.eq("status", ErasureStatus.COMPLETED.name()),
+                Filters.eq("purgedAt", null),
+                Filters.lte("updatedAt", Date.from(completedBefore))));
+    }
+
+    private List<ErasureRecord> find(Bson filter) {
+        return translatingErrors(() -> records.find(filter)
                 .sort(Sorts.ascending("requestedAt"))
                 .map(MongoErasureRepository::read)
                 .into(new ArrayList<>()));
@@ -58,7 +75,8 @@ public final class MongoErasureRepository implements ErasureRepository {
                 stored.getDate("requestedAt").toInstant(),
                 stored.getDate("updatedAt").toInstant(),
                 stored.getInteger("attempts"),
-                stored.getList("failedSteps", String.class));
+                stored.getList("failedSteps", String.class),
+                Optional.ofNullable(stored.getDate("purgedAt")).map(Date::toInstant));
     }
 
     private static <T> T translatingErrors(Supplier<T> operation) {

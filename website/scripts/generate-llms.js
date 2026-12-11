@@ -24,7 +24,9 @@ function main() {
   const index = pages.map((page) => `- [${page.title}](${siteUrl}${page.url}): ${page.description}`).join('\n');
   const full = pages.map((page) => `<!-- ${page.url} -->\n${page.body}`).join('\n\n---\n\n');
 
-  fs.writeFileSync(path.join(root, 'static/llms.txt'), `${summary}\n## Documentation\n\n${index}\n`);
+  // static/ only holds these ignored files, so it is absent from a fresh clone.
+  fs.mkdirSync(path.join(root, 'static'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'static/llms.txt'),`${summary}\n## Documentation\n\n${index}\n`);
   fs.writeFileSync(path.join(root, 'static/llms-full.txt'), `${summary}\n${full}\n`);
 }
 

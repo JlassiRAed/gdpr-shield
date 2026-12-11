@@ -7,6 +7,8 @@ import de.bwaldvogel.mongo.backend.memory.MemoryBackend;
 import io.github.jlassiraed.gdpr.adapter.jdbc.key.application.JdbcSubjectKeyRepository;
 import io.github.jlassiraed.gdpr.adapter.mongodb.key.application.MongoSubjectKeyRepository;
 import io.github.jlassiraed.gdpr.adapter.mongodb.protection.application.GdprMongoCallbacks;
+import io.github.jlassiraed.gdpr.core.erasure.application.ErasedDataPurgeService;
+import io.github.jlassiraed.gdpr.core.erasure.port.out.ErasedDataPurge;
 import io.github.jlassiraed.gdpr.core.key.port.out.SubjectKeyRepository;
 import java.util.Base64;
 import java.util.UUID;
@@ -49,5 +51,23 @@ class GdprStorageAutoConfigurationTest {
         } finally {
             server.shutdown();
         }
+    }
+
+    @Test
+    void schedulesThePurgeOnlyWhenEnabled() {
+        ApplicationContextRunner jdbc = runner.withConfiguration(AutoConfigurations.of(
+                DataSourceAutoConfiguration.class,
+                GdprJdbcAutoConfiguration.class,
+                GdprAutoConfiguration.class,
+                GdprPurgeAutoConfiguration.class))
+                .withPropertyValues("spring.datasource.url=jdbc:h2:mem:" + UUID.randomUUID());
+
+        jdbc.run(context -> assertThat(context).doesNotHaveBean(ErasedDataPurgeService.class));
+        jdbc.withPropertyValues("gdpr.purge.enabled=true")
+                .withBean(ErasedDataPurge.class, () -> subjectId -> true)
+                .run(context -> assertThat(context).hasSingleBean(ErasedDataPurgeService.class));
+        // Without anything to purge, subjects would be reported purged with their data kept.
+        jdbc.withPropertyValues("gdpr.purge.enabled=true")
+                .run(context -> assertThat(context).hasFailed());
     }
 }

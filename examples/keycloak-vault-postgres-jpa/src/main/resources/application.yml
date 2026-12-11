@@ -17,6 +17,11 @@ spring:
           issuer-uri: http://localhost:8080/realms/demo
 
 gdpr:
+  # Sets the encrypted values of erased subjects to null.
+  purge:
+    enabled: true
+    delay: ${GDPR_PURGE_DELAY:30d}
+    cron: ${GDPR_PURGE_CRON:0 0 3 * * *}
   security:
     issuers:
       - uri: http://localhost:8080/realms/demo

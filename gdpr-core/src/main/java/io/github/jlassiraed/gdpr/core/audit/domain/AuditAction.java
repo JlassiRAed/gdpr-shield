@@ -4,5 +4,6 @@ public enum AuditAction {
     PROTECT,
     REVEAL,
     FORGET,
-    EXPORT
+    EXPORT,
+    PURGE
 }

@@ -15,8 +15,12 @@ CREATE TABLE IF NOT EXISTS gdpr_erasure (
     requested_at TIMESTAMP WITH TIME ZONE NOT NULL,
     updated_at   TIMESTAMP WITH TIME ZONE NOT NULL,
     attempts     INTEGER       NOT NULL,
-    failed_steps VARCHAR(1000) NOT NULL
+    failed_steps VARCHAR(1000) NOT NULL,
+    purged_at    TIMESTAMP WITH TIME ZONE
 );
+
+-- For a table created by an earlier version.
+ALTER TABLE gdpr_erasure ADD COLUMN IF NOT EXISTS purged_at TIMESTAMP WITH TIME ZONE;
 
 CREATE TABLE IF NOT EXISTS gdpr_audit (
     occurred_at TIMESTAMP WITH TIME ZONE NOT NULL,

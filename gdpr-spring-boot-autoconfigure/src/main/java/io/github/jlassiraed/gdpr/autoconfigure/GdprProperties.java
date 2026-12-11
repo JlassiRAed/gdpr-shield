@@ -10,7 +10,18 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 /** Settings under {@code gdpr} in {@code application.yml}. */
 @ConfigurationProperties("gdpr")
 public record GdprProperties(Local local, Security security, Vault vault, Azure azure, Cache cache,
-        BlindIndex blindIndex, Aws aws, Gcp gcp) {
+        BlindIndex blindIndex, Aws aws, Gcp gcp, @DefaultValue Purge purge) {
+
+    /**
+     * Removal of the data of erased subjects, disabled unless {@code enabled}.
+     *
+     * @param delay how long after the erasure the data is removed
+     * @param cron when the purge runs, as a Spring cron expression
+     */
+    public record Purge(
+            @DefaultValue("false") boolean enabled,
+            @DefaultValue("30d") Duration delay,
+            @DefaultValue("0 0 3 * * *") String cron) {}
 
     /** @param keyId identifier, ARN or alias of the KMS key; setting it enables AWS KMS */
     public record Aws(String keyId, @DefaultValue("5s") Duration timeout) {}

@@ -35,6 +35,8 @@ class ProfileController {
     @GetMapping
     ResponseEntity<ProfileBody> read() {
         return ResponseEntity.of(profiles.findById(authenticated.require().value())
+                // A purged profile has nothing left to decrypt, hence no SubjectErasedException.
+                .filter(profile -> profile.email != null)
                 .map(profile -> new ProfileBody(profile.email)));
     }
 

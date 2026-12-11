@@ -33,4 +33,25 @@ public abstract class ErasureRepositoryContract {
 
         assertThat(repository.findUnfinished()).isEmpty();
     }
+
+    @Test
+    void listsCompletedRecordsUntilTheyArePurged() {
+        ErasureRepository repository = newRepository();
+        ErasureRecord completed = completed("1", NOW);
+        repository.save(completed);
+        repository.save(completed("2", NOW.plusSeconds(60)));
+        repository.save(ErasureRecord.requested(SubjectId.of("3"), NOW));
+
+        assertThat(repository.findPurgeable(NOW)).containsExactly(completed);
+
+        repository.save(completed.purged(NOW));
+
+        assertThat(repository.findPurgeable(NOW)).isEmpty();
+    }
+
+    private static ErasureRecord completed(String subject, Instant at) {
+        return ErasureRecord.requested(SubjectId.of(subject), at)
+                .processing(at)
+                .finished(ErasureStatus.COMPLETED, List.of(), at);
+    }
 }

@@ -19,6 +19,9 @@ description: Toutes les propriétés gdpr.* et les beans remplaçables.
 | `gdpr.mongodb.enabled` | `true` | Chiffrement transparent des documents |
 | `gdpr.jpa.erase-fingerprints` | `true` | Supprime les empreintes à l'effacement |
 | `gdpr.mongodb.erase-fingerprints` | `true` | Supprime les empreintes à l'effacement |
+| `gdpr.purge.enabled` | `false` | Active la purge des données effacées |
+| `gdpr.purge.delay` | `30d` | Délai après l'effacement |
+| `gdpr.purge.cron` | `0 0 3 * * *` | Moment de la purge |
 | `gdpr.audit.jdbc` | `false` | Audit dans la table `gdpr_audit` |
 | `gdpr.metrics.enabled` | `true` | Compteur `gdpr.operations` |
 | `management.health.gdpr.enabled` | `true` | Indicateur de santé |
@@ -48,6 +51,7 @@ description: Toutes les propriétés gdpr.* et les beans remplaçables.
 | `DataSubjectResolver` | Autre règle de propriétaire (un seul) |
 | `ValueCodec<T>` | Nouveau type |
 | `ErasureStep` | Nettoyage supplémentaire |
+| `ErasedDataPurge` | Purge des données effacées |
 | `AuditSink` | Destination d'audit (plusieurs possibles) |
 | `PersonalDataSource` | Source d'export (plusieurs possibles) |
 | `BlindIndexer` | Autre calcul d'empreinte |

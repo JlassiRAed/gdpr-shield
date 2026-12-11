@@ -9,12 +9,15 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import javax.sql.DataSource;
 
@@ -22,11 +25,15 @@ import javax.sql.DataSource;
 public final class JdbcErasureRepository implements ErasureRepository {
 
     private static final String UPDATE = "UPDATE gdpr_erasure SET tenant = ?, subject_id = ?, status = ?,"
-            + " requested_at = ?, updated_at = ?, attempts = ?, failed_steps = ? WHERE id = ?";
+            + " requested_at = ?, updated_at = ?, attempts = ?, failed_steps = ?,"
+            + " purged_at = ? WHERE id = ?";
     private static final String INSERT = "INSERT INTO gdpr_erasure (tenant, subject_id, status,"
-            + " requested_at, updated_at, attempts, failed_steps, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+            + " requested_at, updated_at, attempts, failed_steps, purged_at, id)"
+            + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
     private static final String SELECT_UNFINISHED =
             "SELECT * FROM gdpr_erasure WHERE status <> ? ORDER BY requested_at";
+    private static final String SELECT_PURGEABLE = "SELECT * FROM gdpr_erasure WHERE status = ?"
+            + " AND purged_at IS NULL AND updated_at <= ? ORDER BY requested_at";
     private static final String STEP_SEPARATOR = "\n";
 
     private final DataSource dataSource;
@@ -48,26 +55,35 @@ public final class JdbcErasureRepository implements ErasureRepository {
         return query(SELECT_UNFINISHED, ErasureStatus.COMPLETED.name());
     }
 
+    @Override
+    public List<ErasureRecord> findPurgeable(Instant completedBefore) {
+        return query(SELECT_PURGEABLE, ErasureStatus.COMPLETED.name(), toTimestamp(completedBefore));
+    }
+
     private int write(String sql, ErasureRecord record) {
         return withConnection(connection -> {
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setString(1, record.subjectId().tenant());
                 statement.setString(2, record.subjectId().value());
                 statement.setString(3, record.status().name());
-                statement.setObject(4, OffsetDateTime.ofInstant(record.requestedAt(), ZoneOffset.UTC));
-                statement.setObject(5, OffsetDateTime.ofInstant(record.updatedAt(), ZoneOffset.UTC));
+                statement.setObject(4, toTimestamp(record.requestedAt()));
+                statement.setObject(5, toTimestamp(record.updatedAt()));
                 statement.setInt(6, record.attempts());
                 statement.setString(7, String.join(STEP_SEPARATOR, record.failedSteps()));
-                statement.setString(8, record.id().toString());
+                statement.setObject(8, record.purgedAt().map(JdbcErasureRepository::toTimestamp).orElse(null),
+                        Types.TIMESTAMP_WITH_TIMEZONE);
+                statement.setString(9, record.id().toString());
                 return statement.executeUpdate();
             }
         });
     }
 
-    private List<ErasureRecord> query(String sql, String parameter) {
+    private List<ErasureRecord> query(String sql, Object... parameters) {
         return withConnection(connection -> {
             try (PreparedStatement select = connection.prepareStatement(sql)) {
-                select.setString(1, parameter);
+                for (int i = 0; i < parameters.length; i++) {
+                    select.setObject(i + 1, parameters[i]);
+                }
                 try (ResultSet rows = select.executeQuery()) {
                     List<ErasureRecord> records = new ArrayList<>();
                     while (rows.next()) {
@@ -88,7 +104,13 @@ public final class JdbcErasureRepository implements ErasureRepository {
                 row.getObject("requested_at", OffsetDateTime.class).toInstant(),
                 row.getObject("updated_at", OffsetDateTime.class).toInstant(),
                 row.getInt("attempts"),
-                failedSteps.isEmpty() ? List.of() : Arrays.asList(failedSteps.split(STEP_SEPARATOR)));
+                failedSteps.isEmpty() ? List.of() : Arrays.asList(failedSteps.split(STEP_SEPARATOR)),
+                Optional.ofNullable(row.getObject("purged_at", OffsetDateTime.class))
+                        .map(OffsetDateTime::toInstant));
+    }
+
+    private static OffsetDateTime toTimestamp(Instant instant) {
+        return OffsetDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 
     private <T> T withConnection(SqlWork<T> work) {

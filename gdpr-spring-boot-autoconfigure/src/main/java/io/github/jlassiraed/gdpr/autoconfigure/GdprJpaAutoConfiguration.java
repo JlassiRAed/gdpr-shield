@@ -12,6 +12,8 @@ import io.github.jlassiraed.gdpr.adapter.jpa.key.domain.SubjectKeyEntity;
 import io.github.jlassiraed.gdpr.adapter.jpa.protection.application.GdprIntegrator;
 import io.github.jlassiraed.gdpr.core.key.port.out.SubjectKeyRepository;
 import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
+import io.github.jlassiraed.gdpr.core.retention.port.out.RetentionHold;
+import io.github.jlassiraed.gdpr.adapter.jpa.erasure.application.JpaErasedDataPurge;
 import jakarta.persistence.EntityManagerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
@@ -53,6 +55,14 @@ public class GdprJpaAutoConfiguration {
     @ConditionalOnProperty(name = "gdpr.jpa.erase-fingerprints", havingValue = "true", matchIfMissing = true)
     JpaFingerprintErasure jpaFingerprintErasure(EntityManagerFactory entityManagerFactory) {
         return new JpaFingerprintErasure(entityManagerFactory);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    @ConditionalOnProperty(name = "gdpr.purge.enabled", havingValue = "true")
+    JpaErasedDataPurge jpaErasedDataPurge(
+            EntityManagerFactory entityManagerFactory, ObjectProvider<RetentionHold> holds) {
+        return new JpaErasedDataPurge(entityManagerFactory, holds.orderedStream().toList());
     }
 
     @Bean

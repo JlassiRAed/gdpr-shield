@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /** One row per erasure request. Public only so that a persistence unit can register it. */
@@ -47,6 +48,9 @@ public class ErasureEntity {
     @Column(name = "failed_steps", length = 1000, nullable = false)
     private String failedSteps;
 
+    @Column(name = "purged_at")
+    private Instant purgedAt;
+
     protected ErasureEntity() {
     }
 
@@ -60,6 +64,7 @@ public class ErasureEntity {
         entity.updatedAt = record.updatedAt();
         entity.attempts = record.attempts();
         entity.failedSteps = String.join(STEP_SEPARATOR, record.failedSteps());
+        entity.purgedAt = record.purgedAt().orElse(null);
         return entity;
     }
 
@@ -68,6 +73,6 @@ public class ErasureEntity {
                 ? List.of()
                 : Arrays.asList(failedSteps.split(STEP_SEPARATOR));
         return new ErasureRecord(UUID.fromString(id), new SubjectId(tenant, subjectId), status,
-                requestedAt, updatedAt, attempts, steps);
+                requestedAt, updatedAt, attempts, steps, Optional.ofNullable(purgedAt));
     }
 }

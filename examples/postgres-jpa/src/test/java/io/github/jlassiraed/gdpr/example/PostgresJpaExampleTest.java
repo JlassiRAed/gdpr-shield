@@ -3,6 +3,7 @@ package io.github.jlassiraed.gdpr.example;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.github.jlassiraed.gdpr.core.erasure.application.ErasedDataPurgeService;
 import io.github.jlassiraed.gdpr.core.key.domain.SubjectErasedException;
 import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
@@ -28,6 +29,9 @@ class PostgresJpaExampleTest {
     @Autowired
     Gdpr gdpr;
 
+    @Autowired
+    ErasedDataPurgeService purge;
+
     @Test
     void storesTheEmailEncryptedAndReadsItBack() {
         UUID id = UUID.randomUUID();
@@ -47,6 +51,19 @@ class PostgresJpaExampleTest {
         gdpr.forget(SubjectId.of(id.toString()));
 
         assertThatThrownBy(() -> customers.findById(id)).isInstanceOf(SubjectErasedException.class);
+    }
+
+    @Test
+    void removesTheEncryptedValuesOfAForgottenCustomer() {
+        UUID id = UUID.randomUUID();
+        customers.save(new Customer(id, "john@example.com", "FR"));
+        gdpr.forget(SubjectId.of(id.toString()));
+
+        purge.purge();
+
+        assertThat(jdbc.queryForMap("select email, country from customer where id = ?", id))
+                .containsEntry("EMAIL", null)
+                .containsEntry("COUNTRY", "FR");
     }
 
     @Test

@@ -1,7 +1,5 @@
 package io.github.jlassiraed.gdpr.adapter.mongodb.erasure.application;
 
-import com.mongodb.MongoException;
-import io.github.jlassiraed.gdpr.core.StorageException;
 import io.github.jlassiraed.gdpr.core.erasure.port.out.ErasureStep;
 import io.github.jlassiraed.gdpr.core.protection.domain.FingerprintMapping;
 import io.github.jlassiraed.gdpr.core.protection.domain.InvalidMappingException;
@@ -11,10 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
-import org.springframework.dao.DataAccessException;
 import org.springframework.data.mongodb.core.MongoOperations;
-import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 
 /**
@@ -43,32 +38,27 @@ public final class MongoFingerprintErasure implements ErasureStep {
 
     @Override
     public void erase(SubjectId subjectId) {
-        try {
+        SubjectDocuments.translatingErrors("Cannot remove the fingerprints", () -> {
             documentTypes.get().forEach(type -> erase(type, subjectId));
-        } catch (DataAccessException | MongoException e) {
-            // The cause is dropped: database messages often quote the subject identifier.
-            throw new StorageException("Cannot remove the fingerprints: " + e.getClass().getSimpleName());
-        }
+            return null;
+        });
     }
 
     private void erase(Class<?> type, SubjectId subjectId) {
         FingerprintMapping.of(type, field -> true).ifPresent(mapping -> {
             // A database reference only stores an identifier: a query cannot follow it to the owner.
-            if (mapping.isOwnedThroughReference()) {
+            if (mapping.owner().isOwnedThroughReference()) {
                 throw new InvalidMappingException(
                         "Cannot find the owner of the fingerprints held by " + type.getName());
             }
-            mapping.criteriaFor(subjectId)
+            mapping.owner().criteriaFor(subjectId)
                     .ifPresent(criteria -> unset(type, mapping.fingerprintPaths(), criteria));
         });
     }
 
     private void unset(Class<?> type, List<String> fingerprints, Map<String, Object> criteria) {
-        Criteria[] conditions = criteria.entrySet().stream()
-                .map(entry -> Criteria.where(entry.getKey()).is(entry.getValue()))
-                .toArray(Criteria[]::new);
         Update update = new Update();
         fingerprints.forEach(update::unset);
-        mongo.updateMulti(new Query(new Criteria().andOperator(conditions)), update, type);
+        mongo.updateMulti(SubjectDocuments.belongingTo(criteria), update, type);
     }
 }

@@ -23,7 +23,7 @@ Seules les versions listées ont été testées. Les autres ne sont ni garanties
 | AWS KMS | SDK 2.59.16 | client simulé |
 | Google Cloud KMS | SDK 2.106.0 | client simulé |
 
-**Vérifié en conditions réelles** (Docker, 2026-12-07) : PostgreSQL 17, MongoDB, Redis, Keycloak 26.4 et Vault 1.21 (mode dev), via les exemples. Ces essais confirment le parcours `protect` / `reveal` / `forget` ; ils ne remplacent pas des tests d'intégration automatisés.
+**Vérifié en conditions réelles** (Docker, 2026-12-11) : PostgreSQL 17, MongoDB 8, Redis 8, Keycloak 26.4 et Vault 1.21 (mode dev), via les 11 exemples qui ont des services. Les tests des adaptateurs JPA et MongoDB, dont la suppression des empreintes et le renouvellement d'une DEK (JPA), ont aussi été rejoués à la main sur PostgreSQL 17 et MongoDB 8. La CI, elle, utilise H2 et des serveurs simulés.
 
 **Jamais vérifiés avec le vrai service** : Azure Key Vault, AWS KMS et Google Cloud KMS (clients simulés seulement), ainsi que Vault hors mode dev (authentification, TLS, politiques).
 

@@ -76,6 +76,37 @@ Remember `@EnableScheduling`. If [access control](../integrations/keycloak.md#re
 
 `ErasureRecord` holds the request identifier, the person, the dates, the status, the number of attempts and the names of failed steps. No other personal data.
 
+## Purging erased data
+
+After an erasure, the encrypted values are unreadable but remain stored. The purge, **disabled by default**, sets them to `null` after a delay:
+
+```yaml
+gdpr:
+  purge:
+    enabled: true
+    delay: 30d            # default
+    cron: "0 0 3 * * *"   # default
+```
+
+The delay cannot undo an erasure: the key is destroyed immediately.
+
+- Only the encrypted values of `@PersonalData` fields are removed. No row is deleted.
+- A `RetentionHold` is honoured (`field` is the path of the field, such as `contact.phone`). The subject is processed again on each run while a value is held.
+- On failure (`NOT NULL` column, unknown owner, values a query cannot reach), nothing is marked purged and the next run retries. With JPA no value is changed; with MongoDB, which uses no transaction here, some may already be.
+- Rows are found through `@DataSubjectId` and `@BelongsToSubject`, even when a custom `DataSubjectResolver` is declared. With MongoDB only `@Document` classes are processed, and lists of embedded objects or `@DBRef` make the purge fail.
+- The starter provides the purge for JPA and MongoDB. Otherwise (JDBC, Redis, deleting rows), declare an `ErasedDataPurge` bean.
+- After the purge, reading an object no longer throws `SubjectErasedException`: nothing is left to decrypt, the fields are `null`.
+- Backups are not cleaned.
+
+Without Spring, call the service from your own scheduler:
+
+```java
+new ErasedDataPurgeService(erasureRepository, List.of(new JpaErasedDataPurge(entityManagerFactory, List.of())),
+        List.of(), Duration.ofDays(30), Clock.systemUTC()).purge();
+```
+
+**Upgrading from an earlier version:** the table `gdpr_erasure` gets the column `purged_at` (`TIMESTAMP WITH TIME ZONE`, nullable). The `schema.sql` script of the JDBC adapter adds it; with JPA, add it with a migration. A custom `ErasureRepository` must implement `findPurgeable`. When first enabled, earlier erasures older than the delay are purged too.
+
 ## Limits
 
 | Situation | Consequence |

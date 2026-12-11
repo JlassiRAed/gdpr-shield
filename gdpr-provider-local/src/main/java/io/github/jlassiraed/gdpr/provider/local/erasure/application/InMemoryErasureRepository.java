@@ -3,6 +3,7 @@ package io.github.jlassiraed.gdpr.provider.local.erasure.application;
 import io.github.jlassiraed.gdpr.core.erasure.domain.ErasureRecord;
 import io.github.jlassiraed.gdpr.core.erasure.domain.ErasureStatus;
 import io.github.jlassiraed.gdpr.core.erasure.port.out.ErasureRepository;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +24,16 @@ public final class InMemoryErasureRepository implements ErasureRepository {
     public List<ErasureRecord> findUnfinished() {
         return records.values().stream()
                 .filter(record -> record.status() != ErasureStatus.COMPLETED)
+                .sorted(Comparator.comparing(ErasureRecord::requestedAt))
+                .toList();
+    }
+
+    @Override
+    public List<ErasureRecord> findPurgeable(Instant completedBefore) {
+        return records.values().stream()
+                .filter(record -> record.status() == ErasureStatus.COMPLETED)
+                .filter(record -> record.purgedAt().isEmpty())
+                .filter(record -> !record.updatedAt().isAfter(completedBefore))
                 .sorted(Comparator.comparing(ErasureRecord::requestedAt))
                 .toList();
     }

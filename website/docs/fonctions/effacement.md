@@ -76,6 +76,37 @@ Pensez à `@EnableScheduling`. Si le [contrôle d'accès](../integrations/keyclo
 
 `ErasureRecord` contient l'identifiant de la demande, la personne, les dates, le statut, le nombre de tentatives et les noms des étapes en échec. Aucune autre donnée personnelle.
 
+## Purger les données effacées
+
+Après un effacement, les valeurs chiffrées sont illisibles mais restent en base. La purge, **désactivée par défaut**, les met à `null` après un délai :
+
+```yaml
+gdpr:
+  purge:
+    enabled: true
+    delay: 30d            # défaut
+    cron: "0 0 3 * * *"   # défaut
+```
+
+Le délai ne permet pas d'annuler l'effacement : la clé est détruite immédiatement.
+
+- Seules les valeurs chiffrées des champs `@PersonalData` sont supprimées. Aucune ligne n'est supprimée.
+- Un `RetentionHold` est respecté (`field` est le chemin du champ, par exemple `contact.phone`). La personne est reprise à chaque passage tant qu'une valeur est retenue.
+- En cas d'échec (colonne `NOT NULL`, propriétaire introuvable, valeurs inaccessibles par une requête), rien n'est marqué purgé et le passage suivant réessaie. En JPA, aucune valeur n'est modifiée ; en MongoDB, qui n'a pas ici de transaction, certaines peuvent déjà l'être.
+- Les lignes sont retrouvées par `@DataSubjectId` et `@BelongsToSubject`, même si un `DataSubjectResolver` personnalisé est déclaré. En MongoDB, seules les classes `@Document` sont traitées, et les listes d'objets imbriqués ou les `@DBRef` font échouer la purge.
+- Le starter fournit la purge pour JPA et MongoDB. Sinon (JDBC, Redis, suppression de lignes), déclarez un bean `ErasedDataPurge`.
+- Après la purge, lire un objet ne lève plus `SubjectErasedException` : il n'y a plus rien à déchiffrer, les champs valent `null`.
+- Les sauvegardes ne sont pas nettoyées.
+
+Sans Spring, appelez le service depuis votre planificateur :
+
+```java
+new ErasedDataPurgeService(erasureRepository, List.of(new JpaErasedDataPurge(entityManagerFactory, List.of())),
+        List.of(), Duration.ofDays(30), Clock.systemUTC()).purge();
+```
+
+**Mise à jour depuis une version précédente :** la table `gdpr_erasure` reçoit la colonne `purged_at` (`TIMESTAMP WITH TIME ZONE`, nullable). Le script `schema.sql` de l'adaptateur JDBC l'ajoute ; avec JPA, ajoutez-la par migration. Un `ErasureRepository` personnalisé doit implémenter `findPurgeable`. À la première activation, les anciens effacements qui ont dépassé le délai sont aussi purgés.
+
 ## Limites
 
 | Situation | Conséquence |

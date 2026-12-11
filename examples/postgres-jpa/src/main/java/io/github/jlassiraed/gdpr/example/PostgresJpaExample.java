@@ -1,6 +1,7 @@
 package io.github.jlassiraed.gdpr.example;
 
 import io.github.jlassiraed.gdpr.adapter.json.export.application.JsonExportWriter;
+import io.github.jlassiraed.gdpr.core.erasure.application.ErasedDataPurgeService;
 import io.github.jlassiraed.gdpr.core.key.domain.SubjectErasedException;
 import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
@@ -21,7 +22,11 @@ public class PostgresJpaExample {
 
     @Bean
     CommandLineRunner demonstration(
-            CustomerRepository customers, JdbcTemplate jdbc, Gdpr gdpr, JsonExportWriter exportWriter) {
+            CustomerRepository customers,
+            JdbcTemplate jdbc,
+            Gdpr gdpr,
+            JsonExportWriter exportWriter,
+            ErasedDataPurgeService purge) {
         return args -> {
             // Fictitious data.
             UUID id = UUID.randomUUID();
@@ -45,6 +50,12 @@ public class PostgresJpaExample {
             } catch (SubjectErasedException e) {
                 System.out.println("After forget:    " + e.getMessage());
             }
+
+            // Called here to show the result at once: the application also runs it on a schedule.
+            String row = "select coalesce(email, 'null') || ', country ' || country from customer where id = ?";
+            System.out.println("Before purge:    " + jdbc.queryForObject(row, String.class, id));
+            purge.purge();
+            System.out.println("After purge:     " + jdbc.queryForObject(row, String.class, id));
         };
     }
 }
