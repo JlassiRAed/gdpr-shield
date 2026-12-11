@@ -31,7 +31,7 @@ public class SubjectKeyEntity {
     private Id id;
 
     // Null once the subject is erased.
-    @Column(name = "wrapped_key", length = 1024)
+    @Column(name = "wrapped_key", length = 2048)
     private byte[] wrappedKey;
 
     @Column(name = "erased", nullable = false)

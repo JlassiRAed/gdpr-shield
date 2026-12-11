@@ -48,7 +48,7 @@ customers.findByEmailFingerprintIn(fingerprints);
 - Égalité **exacte** seulement : ni préfixe, ni tri, ni intervalle. La casse et les espaces comptent ; normalisez la valeur avant `protect` et avant la recherche.
 - Une empreinte révèle quelles lignes partagent la même valeur. Évitez les champs à peu de valeurs possibles (booléen, pays).
 - Qui détient la clé d'index peut tester des valeurs candidates.
-- **`forget` ne supprime pas les empreintes** : ajoutez un [`ErasureStep`](effacement.md#nettoyer-le-reste--erasurestep).
+- **Effacement** : le starter supprime les empreintes avec JPA et MongoDB ; ailleurs, ajoutez un [`ErasureStep`](effacement.md#nettoyer-le-reste--erasurestep).
 
 ## Changer la clé d'index
 

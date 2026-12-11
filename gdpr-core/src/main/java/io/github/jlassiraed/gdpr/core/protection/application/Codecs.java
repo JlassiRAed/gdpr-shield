@@ -68,18 +68,26 @@ final class Codecs {
                         ValueCodec::type, Function.identity(), (builtIn, custom) -> custom));
     }
 
-    /** Supports registered types, enums, arrays, and {@code List}, {@code Set}, {@code Map} of them. */
-    @SuppressWarnings("unchecked") // A codec only receives values of the field type it was chosen for.
+    /**
+     * Supports registered types, enums, records of supported types, arrays, and {@code List},
+     * {@code Set}, {@code Map} of them.
+     */
     Optional<ValueCodec<Object>> forType(Type type) {
+        return forType(type, Set.of());
+    }
+
+    // A record containing itself has no codec: the records being built are tracked to stop there.
+    @SuppressWarnings("unchecked") // A codec only receives values of the field type it was chosen for.
+    private Optional<ValueCodec<Object>> forType(Type type, Set<Class<?>> enclosing) {
         Optional<? extends ValueCodec<?>> codec = switch (type) {
-            case ParameterizedType generic -> forGeneric(generic);
-            case Class<?> raw -> forClass(raw);
+            case ParameterizedType generic -> forGeneric(generic, enclosing);
+            case Class<?> raw -> forClass(raw, enclosing);
             default -> Optional.empty();
         };
         return codec.map(found -> (ValueCodec<Object>) found);
     }
 
-    private Optional<? extends ValueCodec<?>> forClass(Class<?> type) {
+    private Optional<? extends ValueCodec<?>> forClass(Class<?> type, Set<Class<?>> enclosing) {
         ValueCodec<?> registered = byType.get(type);
         if (registered != null) {
             return Optional.of(registered);
@@ -88,26 +96,43 @@ final class Codecs {
             return Optional.of(enumCodec(type));
         }
         if (type.isArray()) {
-            return forType(type.getComponentType())
+            return forType(type.getComponentType(), enclosing)
                     .map(element -> ContainerCodecs.array(type.getComponentType(), element));
+        }
+        if (type.isRecord() && !enclosing.contains(type)) {
+            return forRecord(type, enclosing);
         }
         return Optional.empty();
     }
 
-    private Optional<? extends ValueCodec<?>> forGeneric(ParameterizedType generic) {
+    private Optional<? extends ValueCodec<?>> forRecord(Class<?> type, Set<Class<?>> enclosing) {
+        Set<Class<?>> inner = Stream.concat(enclosing.stream(), Stream.of(type))
+                .collect(Collectors.toSet());
+        List<ValueCodec<Object>> components = Stream.of(type.getRecordComponents())
+                .map(component -> forType(component.getGenericType(), inner))
+                .flatMap(Optional::stream)
+                .toList();
+        return components.size() == type.getRecordComponents().length
+                ? Optional.of(ContainerCodecs.record(type, components))
+                : Optional.empty();
+    }
+
+    private Optional<? extends ValueCodec<?>> forGeneric(ParameterizedType generic, Set<Class<?>> enclosing) {
         Class<?> raw = (Class<?>) generic.getRawType();
         Type[] arguments = generic.getActualTypeArguments();
         if (raw == List.class) {
-            return forType(arguments[0]).map(ContainerCodecs::list);
+            return forType(arguments[0], enclosing).map(ContainerCodecs::list);
         }
         if (raw == Set.class) {
-            return forType(arguments[0]).map(ContainerCodecs::set);
+            return forType(arguments[0], enclosing).map(ContainerCodecs::set);
         }
         if (raw == Map.class) {
-            return forType(arguments[0])
-                    .flatMap(key -> forType(arguments[1]).map(value -> ContainerCodecs.map(key, value)));
+            return forType(arguments[0], enclosing)
+                    .flatMap(key -> forType(arguments[1], enclosing)
+                            .map(value -> ContainerCodecs.map(key, value)));
         }
-        return forClass(raw);
+        // Generic records are not supported: their component types are not known here.
+        return raw.isRecord() ? Optional.empty() : forClass(raw, enclosing);
     }
 
     private static <T> ValueCodec<T> enumCodec(Class<T> type) {

@@ -1,7 +1,7 @@
 package io.github.jlassiraed.gdpr.core.key.application;
 
 import io.github.jlassiraed.gdpr.core.CryptoException;
-import io.github.jlassiraed.gdpr.core.key.domain.DataKey;
+import io.github.jlassiraed.gdpr.core.key.domain.KeyRing;
 import io.github.jlassiraed.gdpr.core.key.domain.SubjectErasedException;
 import io.github.jlassiraed.gdpr.core.key.domain.WrappedKey;
 import io.github.jlassiraed.gdpr.core.key.port.out.CipherEngine;
@@ -31,24 +31,32 @@ public final class EnvelopeSubjectCipher implements SubjectCipher {
 
     @Override
     public byte[] encrypt(byte[] plaintext, SubjectId subjectId) {
-        WrappedKey wrappedKey = keys.find(subjectId).orElseGet(() -> createKey(subjectId));
-        return engine.encrypt(plaintext, keyProvider.unwrap(wrappedKey));
+        WrappedKey stored = keys.find(subjectId).orElseGet(() -> createKey(subjectId));
+        return engine.encrypt(plaintext, keyProvider.unwrap(KeyRing.read(stored).current()));
     }
 
     @Override
     public byte[] decrypt(byte[] encrypted, SubjectId subjectId) {
         // Never create a key here: it could not decrypt anything.
-        DataKey key = keys.find(subjectId)
-                .map(keyProvider::unwrap)
+        KeyRing ring = keys.find(subjectId)
+                .map(KeyRing::read)
                 .orElseThrow(() -> new CryptoException("No key exists for this data subject"));
-        return engine.decrypt(encrypted, key);
+        try {
+            return engine.decrypt(encrypted, keyProvider.unwrap(ring.current()));
+        } catch (CryptoException notEncryptedWithTheCurrentKey) {
+            if (ring.previous().isEmpty()) {
+                throw notEncryptedWithTheCurrentKey;
+            }
+            return engine.decrypt(encrypted, keyProvider.unwrap(ring.previous().get()));
+        }
     }
 
     @Override
     public void destroyKey(SubjectId subjectId) {
         Optional<WrappedKey> destroyed = storedKey(subjectId);
         keys.destroy(subjectId);
-        destroyed.ifPresent(keyProvider::evict);
+        destroyed.map(KeyRing::read)
+                .ifPresent(ring -> ring.keys().forEach(keyProvider::evict));
     }
 
     private Optional<WrappedKey> storedKey(SubjectId subjectId) {

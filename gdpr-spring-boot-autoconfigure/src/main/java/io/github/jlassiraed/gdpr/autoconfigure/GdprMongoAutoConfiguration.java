@@ -3,6 +3,11 @@ package io.github.jlassiraed.gdpr.autoconfigure;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import io.github.jlassiraed.gdpr.core.erasure.port.out.ErasureRepository;
 import io.github.jlassiraed.gdpr.adapter.mongodb.erasure.application.MongoErasureRepository;
+import io.github.jlassiraed.gdpr.adapter.mongodb.erasure.application.MongoFingerprintErasure;
+import java.util.List;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.data.mongodb.core.MongoOperations;
+import org.springframework.data.mongodb.core.mapping.Document;
 import io.github.jlassiraed.gdpr.adapter.mongodb.key.application.MongoSubjectKeyRepository;
 import io.github.jlassiraed.gdpr.adapter.mongodb.protection.application.GdprMongoCallbacks;
 import io.github.jlassiraed.gdpr.core.key.port.out.SubjectKeyRepository;
@@ -32,6 +37,22 @@ public class GdprMongoAutoConfiguration {
     @ConditionalOnProperty(name = "gdpr.mongodb.enabled", havingValue = "true", matchIfMissing = true)
     GdprMongoCallbacks gdprMongoCallbacks(ObjectProvider<Gdpr> gdpr, ObjectProvider<MongoConverter> converter) {
         return new GdprMongoCallbacks(gdpr::getObject, converter::getObject);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    @ConditionalOnProperty(
+            name = "gdpr.mongodb.erase-fingerprints", havingValue = "true", matchIfMissing = true)
+    MongoFingerprintErasure mongoFingerprintErasure(
+            ObjectProvider<MongoOperations> mongo, BeanFactory beanFactory) {
+        return new MongoFingerprintErasure(mongo.getObject(), () -> documentTypes(beanFactory));
+    }
+
+    // Only @Document classes: embedded classes have no collection of their own to clean.
+    private static List<Class<?>> documentTypes(BeanFactory beanFactory) {
+        return ApplicationClasses.of(beanFactory)
+                .filter(type -> type.isAnnotationPresent(Document.class))
+                .toList();
     }
 
     @Bean

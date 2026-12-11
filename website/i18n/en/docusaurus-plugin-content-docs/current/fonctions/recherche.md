@@ -48,7 +48,7 @@ customers.findByEmailFingerprintIn(fingerprints);
 - **Exact** equality only: no prefix, sorting or range. Case and spaces matter; normalise the value before `protect` and before searching.
 - A fingerprint reveals which rows share the same value. Avoid fields with few possible values (boolean, country).
 - Whoever holds the index key can test candidate values.
-- **`forget` does not remove fingerprints**: add an [`ErasureStep`](effacement.md#erasure-step).
+- **Erasure**: the starter removes fingerprints with JPA and MongoDB; elsewhere, add an [`ErasureStep`](effacement.md#erasure-step).
 
 ## Changing the index key
 

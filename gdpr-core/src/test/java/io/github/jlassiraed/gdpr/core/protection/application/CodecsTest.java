@@ -29,7 +29,17 @@ class CodecsTest {
 
     enum Color { GREEN }
 
-    record Iban(String number) {}
+    static final class Iban {
+        private final String number;
+
+        Iban(String number) {
+            this.number = number;
+        }
+
+        String number() {
+            return number;
+        }
+    }
 
     private final Codecs codecs = new Codecs(List.of());
 

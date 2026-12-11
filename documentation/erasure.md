@@ -39,3 +39,28 @@ Restaurer la base ramène les clés effacées après la sauvegarde **et** fait d
 ## Rotation de la clé principale (KEK)
 
 Ajouter la nouvelle clé, garder l'ancienne dans `gdpr.local.previous-key-encryption-keys`, exécuter `new KeyRotation(provider, repository).rewrapAll()`, puis retirer l'ancienne. Les données ne sont pas rechiffrées. Mode enveloppe uniquement : en mode `delegated`, Vault fait tourner ses propres clés.
+
+## Renouveler la clé d'une personne (DEK)
+
+Mode enveloppe uniquement, avec un dépôt `RotatableKeyRepository` (R2DBC ne le permet pas).
+
+```java
+DataKeyRotation rotation = new DataKeyRotation(cipherEngine, keyManagementProvider, repository);
+rotation.renew(subjectId);          // nouvelle clé ; l'ancienne reste lisible
+// l'application rechiffre tout : reveal, protect, puis enregistrement de chaque objet
+rotation.retirePrevious(subjectId); // détruit l'ancienne clé
+```
+
+**Attention :** toute valeur non rechiffrée avant `retirePrevious` est perdue, y compris celle qu'un traitement encore en cours aurait écrite avec l'ancienne clé.
+
+Avec la protection transparente de JPA, une entité inchangée n'est pas réécrite. Utilisez une session sans état, qui ne déchiffre pas à la lecture mais chiffre à l'écriture :
+
+```java
+sessionFactory.inStatelessTransaction(session -> {
+    Customer customer = session.get(Customer.class, id);
+    gdpr.reveal(customer);
+    session.update(customer);
+});
+```
+
+La colonne `gdpr_subject_key.wrapped_key` contient deux clés pendant le renouvellement. Une table créée par une version précédente en `VARBINARY(1024)` suffit, sauf avec une clé RSA de 4096 bits : passez alors à 2048.

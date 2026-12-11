@@ -31,7 +31,7 @@ Copy this block into `CLAUDE.md`, `AGENTS.md` or your tool's instruction file.
 - JPA, MongoDB, MyBatis: automatic encryption. JDBC, Redis, jOOQ, R2DBC: explicit protection.
 - Never write a protected field with native SQL, a JPQL bulk update or a MongoDB partial update.
 - Search: exact equality only, with indexedIn and gdpr.searchFingerprints.
-- Erasure: gdpr.forget(subjectId); handle SubjectErasedException; add an ErasureStep for fingerprints and third-party systems.
+- Erasure: gdpr.forget(subjectId); handle SubjectErasedException; add an ErasureStep for third-party systems (and for fingerprints outside JPA and MongoDB).
 - The logged-in user is not necessarily the owner of the data.
 - No key in the code; no personal data in logs.
 - Do not invent any annotation, method or property: check the documentation.

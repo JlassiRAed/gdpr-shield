@@ -3,6 +3,7 @@ package io.github.jlassiraed.gdpr.autoconfigure;
 import io.github.jlassiraed.gdpr.adapter.jpa.subject.application.HibernateReferenceAccess;
 import io.github.jlassiraed.gdpr.core.subject.port.out.ReferenceAccess;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import io.github.jlassiraed.gdpr.adapter.jpa.erasure.application.JpaFingerprintErasure;
 import io.github.jlassiraed.gdpr.adapter.jpa.erasure.domain.ErasureEntity;
 import io.github.jlassiraed.gdpr.core.erasure.port.out.ErasureRepository;
 import io.github.jlassiraed.gdpr.adapter.jpa.erasure.application.JpaErasureRepository;
@@ -45,6 +46,13 @@ public class GdprJpaAutoConfiguration {
     @ConditionalOnProperty(name = "gdpr.jpa.enabled", havingValue = "true", matchIfMissing = true)
     HibernatePropertiesCustomizer gdprHibernateCustomizer(ObjectProvider<Gdpr> gdpr) {
         return properties -> properties.put("hibernate.integrator_provider", GdprIntegrator.provider(gdpr::getObject));
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    @ConditionalOnProperty(name = "gdpr.jpa.erase-fingerprints", havingValue = "true", matchIfMissing = true)
+    JpaFingerprintErasure jpaFingerprintErasure(EntityManagerFactory entityManagerFactory) {
+        return new JpaFingerprintErasure(entityManagerFactory);
     }
 
     @Bean

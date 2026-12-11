@@ -2,6 +2,9 @@ package io.github.jlassiraed.gdpr.core.protection.application;
 
 import io.github.jlassiraed.gdpr.core.protection.port.out.ValueCodec;
 import java.lang.reflect.Array;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
+import java.lang.reflect.RecordComponent;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -60,6 +63,58 @@ final class ContainerCodecs {
                 values -> encodeAll(Arrays.asList((Object[]) values), element),
                 bytes -> decodeAll(bytes, element)
                         .toArray(size -> (Object[]) Array.newInstance(componentType, size)));
+    }
+
+    /** Components are stored in declaration order: changing them makes stored values unreadable. */
+    @SuppressWarnings("unchecked")
+    static ValueCodec<Object> record(Class<?> type, List<ValueCodec<Object>> components) {
+        RecordComponent[] declared = type.getRecordComponents();
+        Constructor<?> constructor = canonicalConstructor(type, declared);
+        return new SimpleCodec<>(
+                (Class<Object>) type,
+                value -> join(IntStream.range(0, declared.length)
+                        .mapToObj(i -> encodeNullable(componentOf(value, declared[i]), components.get(i)))
+                        .toList()),
+                bytes -> construct(constructor, decodeComponents(bytes, components)));
+    }
+
+    private static Constructor<?> canonicalConstructor(Class<?> type, RecordComponent[] components) {
+        try {
+            Constructor<?> constructor = type.getDeclaredConstructor(
+                    Stream.of(components).map(RecordComponent::getType).toArray(Class<?>[]::new));
+            constructor.setAccessible(true);
+            return constructor;
+        } catch (NoSuchMethodException e) {
+            throw new IllegalStateException("A record always has its canonical constructor", e);
+        }
+    }
+
+    private static Object componentOf(Object record, RecordComponent component) {
+        Method accessor = component.getAccessor();
+        accessor.setAccessible(true);
+        try {
+            return accessor.invoke(record);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot read component " + component.getName(), e);
+        }
+    }
+
+    private static Object[] decodeComponents(byte[] bytes, List<ValueCodec<Object>> components) {
+        List<byte[]> parts = split(bytes);
+        if (parts.size() != components.size()) {
+            throw new IllegalStateException("The record no longer has the stored components");
+        }
+        return IntStream.range(0, parts.size())
+                .mapToObj(i -> decodeNullable(parts.get(i), components.get(i)))
+                .toArray();
+    }
+
+    private static Object construct(Constructor<?> constructor, Object[] arguments) {
+        try {
+            return constructor.newInstance(arguments);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot rebuild the record", e);
+        }
     }
 
     private static byte[] encodeAll(Collection<Object> values, ValueCodec<Object> element) {

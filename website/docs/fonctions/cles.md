@@ -45,3 +45,16 @@ Les dépôts JPA, JDBC, MongoDB et mémoire implémentent `RotatableKeyRepositor
 Un effacement qui survient pendant la rotation l'emporte toujours.
 
 Avec Azure, AWS, GCP ou Vault, la nouvelle version de clé se crée dans le service ; consultez sa documentation avant de désactiver une ancienne version.
+
+## Rotation de la clé d'une personne
+
+`DataKeyRotation` renouvelle la clé de données d'une seule personne, en trois temps :
+
+```java
+DataKeyRotation rotation = new DataKeyRotation(cipherEngine, keyManagementProvider, rotatableKeyRepository);
+rotation.renew(subjectId);          // nouvelle clé ; l'ancienne reste lisible
+// rechiffrez tout : reveal, protect, puis enregistrement de chaque objet
+rotation.retirePrevious(subjectId); // détruit l'ancienne clé
+```
+
+Toute valeur non rechiffrée avant `retirePrevious` est perdue. Avec JPA, réécrivez les entités dans une session sans état : `session.get`, `gdpr.reveal`, `session.update`.

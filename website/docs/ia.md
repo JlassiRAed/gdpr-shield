@@ -31,7 +31,7 @@ Copiez ce bloc dans `CLAUDE.md`, `AGENTS.md` ou le fichier d'instructions de vot
 - JPA, MongoDB, MyBatis : chiffrement automatique. JDBC, Redis, jOOQ, R2DBC : protection explicite.
 - Ne jamais écrire un champ protégé par SQL natif, mise à jour JPQL en masse ou mise à jour partielle MongoDB.
 - Recherche : égalité exacte seulement, avec indexedIn et gdpr.searchFingerprints.
-- Effacement : gdpr.forget(subjectId) ; gérer SubjectErasedException ; ajouter un ErasureStep pour les empreintes et systèmes tiers.
+- Effacement : gdpr.forget(subjectId) ; gérer SubjectErasedException ; ajouter un ErasureStep pour les systèmes tiers (et pour les empreintes hors JPA et MongoDB).
 - L'utilisateur connecté n'est pas forcément le propriétaire des données.
 - Aucune clé dans le code ; aucune donnée personnelle dans les logs.
 - N'invente aucune annotation, méthode ou propriété : vérifie dans la documentation.

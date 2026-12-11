@@ -14,7 +14,7 @@ La bibliothèque n'a fait l'objet d'aucun audit de sécurité externe.
 - Comparaison exacte uniquement : ni tri, ni préfixe, ni intervalle. La valeur doit être écrite exactement comme lors de sa protection.
 - Une empreinte révèle quelles lignes portent la même valeur. Éviter les champs à peu de valeurs possibles (booléen, genre, pays).
 - La clé d'index est indépendante des clés de chiffrement. Qui la détient peut tester des valeurs candidates.
-- **`forget` ne supprime pas les empreintes.** L'application doit les effacer avec un `ErasureStep`.
+- **Empreintes et `forget`.** Avec Spring Boot, JPA et MongoDB les suppriment à l'effacement, via `@DataSubjectId` (et `@BelongsToSubject` en JPA). Avec JDBC, jOOQ, MyBatis, R2DBC ou un résolveur de propriétaire personnalisé, l'application doit les effacer avec un `ErasureStep`.
 - Après changement de clé, garder l'ancienne dans `gdpr.blind-index.previous-keys` jusqu'à ce que les données soient réenregistrées.
 
 ## Contournements possibles

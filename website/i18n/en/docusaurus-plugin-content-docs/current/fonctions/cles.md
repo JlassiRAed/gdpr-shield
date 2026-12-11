@@ -45,3 +45,16 @@ The JPA, JDBC, MongoDB and in-memory repositories implement `RotatableKeyReposit
 An erasure happening during rotation always wins.
 
 With Azure, AWS, GCP or Vault, the new key version is created in the service; check its documentation before disabling an old version.
+
+## Renewing the key of one person
+
+`DataKeyRotation` renews the data key of a single person, in three steps:
+
+```java
+DataKeyRotation rotation = new DataKeyRotation(cipherEngine, keyManagementProvider, rotatableKeyRepository);
+rotation.renew(subjectId);          // new key; the old one stays readable
+// encrypt everything again: reveal, protect, then save every object
+rotation.retirePrevious(subjectId); // destroys the old key
+```
+
+Any value not encrypted again before `retirePrevious` is lost. With JPA, rewrite entities in a stateless session: `session.get`, `gdpr.reveal`, `session.update`.

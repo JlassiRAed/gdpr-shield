@@ -17,6 +17,8 @@ description: All gdpr.* properties and replaceable beans.
 | `gdpr.cache.maximum-size` | `1000` | Maximum number of cached keys |
 | `gdpr.jpa.enabled` | `true` | Transparent encryption of JPA entities |
 | `gdpr.mongodb.enabled` | `true` | Transparent encryption of documents |
+| `gdpr.jpa.erase-fingerprints` | `true` | Removes fingerprints on erasure |
+| `gdpr.mongodb.erase-fingerprints` | `true` | Removes fingerprints on erasure |
 | `gdpr.audit.jdbc` | `false` | Audit into the `gdpr_audit` table |
 | `gdpr.metrics.enabled` | `true` | `gdpr.operations` counter |
 | `management.health.gdpr.enabled` | `true` | Health indicator |

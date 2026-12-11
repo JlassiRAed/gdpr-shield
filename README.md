@@ -96,7 +96,7 @@ Les types primitifs sont refusés. Un champ non `String` demande `storedIn`.
 - **L'effacement n'est irréversible que si aucune copie de la clé n'existe ailleurs** (sauvegarde, réplique). Supprimer des données et détruire leur clé sont deux actions différentes.
 - Les clés et la trace des effacements sont perdues au redémarrage sans `SubjectKeyRepository` persistant : JPA, JDBC, MongoDB et R2DBC en fournissent un.
 - Les données chiffrées ne se trient pas. Seule la recherche exacte est possible, avec un index aveugle.
-- Les objets imbriqués ne sont chiffrés que si le champ porte `@ProtectNested`. Les records ne sont pas pris en charge.
+- Les objets imbriqués ne sont chiffrés que si le champ porte `@ProtectNested`. Un `record` peut être la valeur d'un champ `@PersonalData` (avec `storedIn`), mais ses composants ne peuvent pas porter `@PersonalData` : un `record` n'est pas modifiable.
 
 Détails : [effacement](documentation/erasure.md) et [sécurité](documentation/security.md).
 

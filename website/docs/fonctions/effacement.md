@@ -29,7 +29,11 @@ L'opération est **idempotente** : la répéter ne pose pas de problème.
 
 ## Nettoyer le reste : `ErasureStep`
 
-La destruction de la clé ne touche ni les empreintes de recherche, ni les champs en clair, ni les systèmes tiers. Déclarez une étape pour chacun :
+La destruction de la clé ne touche ni les champs en clair, ni les systèmes tiers. Déclarez une étape pour chacun.
+
+Pour les **empreintes de recherche**, le starter ajoute une étape avec JPA et MongoDB. Elle retrouve les lignes par `@DataSubjectId` (et `@BelongsToSubject` en JPA) et échoue si elle n'y parvient pas : l'effacement n'est alors pas déclaré complet. Elle se désactive avec `gdpr.jpa.erase-fingerprints: false` ou `gdpr.mongodb.erase-fingerprints: false`. En MongoDB, seules les classes annotées `@Document` sont nettoyées.
+
+Avec les autres intégrations, écrivez l'étape vous-même :
 
 ```java
 @Component

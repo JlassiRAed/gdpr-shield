@@ -1,5 +1,6 @@
 package io.github.jlassiraed.gdpr.core.key.application;
 
+import io.github.jlassiraed.gdpr.core.key.domain.KeyRing;
 import io.github.jlassiraed.gdpr.core.key.domain.SubjectErasedException;
 import io.github.jlassiraed.gdpr.core.key.domain.WrappedKey;
 import io.github.jlassiraed.gdpr.core.key.port.out.KeyManagementProvider;
@@ -45,9 +46,13 @@ public final class KeyRotation {
         try {
             Optional<WrappedKey> current = keys.find(subjectId);
             return current.isPresent()
-                    && keys.replace(subjectId, current.get(), keyProvider.rewrap(current.get()));
+                    && keys.replace(subjectId, current.get(), rewrapped(current.get()));
         } catch (SubjectErasedException erasedMeanwhile) {
             return false;
         }
+    }
+
+    private WrappedKey rewrapped(WrappedKey stored) {
+        return KeyRing.read(stored).map(keyProvider::rewrap).stored();
     }
 }

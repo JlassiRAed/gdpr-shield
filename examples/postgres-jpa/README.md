@@ -32,7 +32,7 @@ After forget:    The data subject has been erased
 ## Ce qu'il faut retenir
 
 - Il suffit d'annoter le champ : `@PersonalData` sur `email`, `@DataSubjectId("id")` sur la classe. L'identifiant doit être connu avant l'insertion : il est attribué par l'application (ici un `UUID`), pas par une colonne d'identité.
-- La recherche par e-mail compare des empreintes HMAC (`indexedIn`) : égalité exacte seulement, et l'empreinte révèle quels enregistrements ont la même valeur. Elle n'est pas supprimée par `forget`.
+- La recherche par e-mail compare des empreintes HMAC (`indexedIn`) : égalité exacte seulement, et l'empreinte révèle quels enregistrements ont la même valeur. `forget` la supprime.
 - `export` ne contient que ce que renvoient les `PersonalDataSource` déclarées.
 - La colonne doit être assez large : une valeur chiffrée est plus longue que la valeur en clair (`@Column(length = 512)`).
 - `ddl-auto: update` crée les tables, dont `gdpr_subject_key`, pour cette démonstration. En production, créer la table avec vos migrations.

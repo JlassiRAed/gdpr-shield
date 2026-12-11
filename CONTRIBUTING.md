@@ -9,6 +9,18 @@ mvn install
 for pom in examples/*/pom.xml; do mvn -f "$pom" test; done
 ```
 
+## Publier sur Maven Central
+
+À faire une fois : un compte [Central Portal](https://central.sonatype.com), le namespace `io.github.jlassiraed` vérifié, une clé GPG publiée sur un serveur de clés, et dans `~/.m2/settings.xml` un serveur `central` contenant le jeton du portail.
+
+Pour chaque version : retirer `-SNAPSHOT` (`mvn versions:set -DnewVersion=1.0.0`), puis :
+
+```shell
+mvn -Prelease clean deploy
+```
+
+L'envoi est vérifié par le portail ; la publication, irréversible, se confirme à la main sur le portail. Maven 4 n'est pas pris en charge par le plugin.
+
 ## Règles
 
 - Code simple et lisible ; les règles complètes sont dans [CLAUDE.md](.claude/CLAUDE.md).

@@ -29,7 +29,11 @@ The operation is **idempotent**: repeating it is harmless.
 
 ## Cleaning up the rest: `ErasureStep` {#erasure-step}
 
-Destroying the key touches neither search fingerprints, nor clear fields, nor third-party systems. Declare a step for each:
+Destroying the key touches neither clear fields nor third-party systems. Declare a step for each.
+
+For **search fingerprints**, the starter adds a step with JPA and MongoDB. It finds the rows through `@DataSubjectId` (and `@BelongsToSubject` with JPA) and fails when it cannot: the erasure is then not reported complete. Disable it with `gdpr.jpa.erase-fingerprints: false` or `gdpr.mongodb.erase-fingerprints: false`. With MongoDB, only `@Document` classes are cleaned.
+
+With other integrations, write the step yourself:
 
 ```java
 @Component
