@@ -50,6 +50,7 @@ new ErasedDataPurgeService(erasureRepository, List.of(new JpaErasedDataPurge(ent
 |---|---|
 | Sauvegarde ou réplique de la table des clés | La clé enveloppée y existe encore tant que la copie existe |
 | Mode `delegated` (Vault Transit) | La clé est supprimée dans Vault ; ses sauvegardes à lui restent à gérer |
+| Trace d'effacement (tombstone) et table `gdpr_erasure` | Gardent l'identifiant de la personne, nécessaire pour refuser une nouvelle clé et relancer l'effacement. Utilisez un identifiant technique opaque, jamais un email |
 | Provider avec récupération (`ProviderCapability.RECOVERY`) | Concerne la KEK, pas les clés par personne. Capacité seulement signalée (indicateur de santé) : la bibliothèque n'en tient pas compte |
 | Clé en cache dans une instance | Inaccessible dès l'effacement, retirée de la mémoire à l'expiration |
 | Valeurs déjà déchiffrées par l'application | Hors de portée de la bibliothèque |

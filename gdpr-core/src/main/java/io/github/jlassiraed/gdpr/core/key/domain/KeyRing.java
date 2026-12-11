@@ -2,6 +2,7 @@ package io.github.jlassiraed.gdpr.core.key.domain;
 
 import static java.nio.charset.StandardCharsets.US_ASCII;
 
+import io.github.jlassiraed.gdpr.core.KeyManagementException;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.Objects;
@@ -30,7 +31,15 @@ public record KeyRing(WrappedKey current, Optional<WrappedKey> previous) {
             return new KeyRing(stored, Optional.empty());
         }
         ByteBuffer content = ByteBuffer.wrap(bytes, MARKER.length, bytes.length - MARKER.length);
-        byte[] current = new byte[content.getInt()];
+        // The stored value comes from a database: a corrupted one must fail as a key error.
+        if (content.remaining() < Integer.BYTES) {
+            throw unreadable();
+        }
+        int currentLength = content.getInt();
+        if (currentLength <= 0 || currentLength >= content.remaining()) {
+            throw unreadable();
+        }
+        byte[] current = new byte[currentLength];
         content.get(current);
         byte[] previous = new byte[content.remaining()];
         content.get(previous);
@@ -57,5 +66,9 @@ public record KeyRing(WrappedKey current, Optional<WrappedKey> previous) {
 
     public KeyRing map(UnaryOperator<WrappedKey> change) {
         return new KeyRing(change.apply(current), previous.map(change));
+    }
+
+    private static KeyManagementException unreadable() {
+        return new KeyManagementException("Unreadable stored key ring", null);
     }
 }

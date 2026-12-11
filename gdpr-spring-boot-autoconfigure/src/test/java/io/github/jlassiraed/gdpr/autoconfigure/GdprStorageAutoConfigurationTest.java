@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import de.bwaldvogel.mongo.MongoServer;
 import de.bwaldvogel.mongo.backend.memory.MemoryBackend;
+import io.github.jlassiraed.gdpr.adapter.jdbc.audit.application.JdbcAuditSink;
 import io.github.jlassiraed.gdpr.adapter.jdbc.key.application.JdbcSubjectKeyRepository;
 import io.github.jlassiraed.gdpr.adapter.mongodb.key.application.MongoSubjectKeyRepository;
 import io.github.jlassiraed.gdpr.adapter.mongodb.protection.application.GdprMongoCallbacks;
@@ -31,6 +32,19 @@ class GdprStorageAutoConfigurationTest {
                 .withPropertyValues("spring.datasource.url=jdbc:h2:mem:" + UUID.randomUUID())
                 .run(context -> assertThat(context.getBean(SubjectKeyRepository.class))
                         .isInstanceOf(JdbcSubjectKeyRepository.class));
+    }
+
+    @Test
+    void auditsWithJdbcOnlyWithAKeyToPseudonymizeTheSubjects() {
+        ApplicationContextRunner jdbcAudit = runner.withConfiguration(AutoConfigurations.of(
+                        DataSourceAutoConfiguration.class, GdprJdbcAutoConfiguration.class, GdprAutoConfiguration.class))
+                .withPropertyValues(
+                        "spring.datasource.url=jdbc:h2:mem:" + UUID.randomUUID(), "gdpr.audit.jdbc=true");
+
+        jdbcAudit.run(context -> assertThat(context).hasFailed().getFailure()
+                .rootCause().hasMessageContaining("gdpr.blind-index.key"));
+        jdbcAudit.withPropertyValues("gdpr.blind-index.key=" + Base64.getEncoder().encodeToString(new byte[32]))
+                .run(context -> assertThat(context).hasSingleBean(JdbcAuditSink.class));
     }
 
     @Test

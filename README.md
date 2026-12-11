@@ -108,7 +108,7 @@ Détails : [effacement](documentation/erasure.md) et [sécurité](documentation/
 | Masquer la longueur | `@PersonalData(paddedTo = 32)` |
 | Export d'une personne | un bean `PersonalDataSource`, puis `gdpr.export(subjectId)` (`JsonExportWriter` pour le JSON) |
 | Rétention | `@RetentionPeriod("P1Y")` et `RetentionService` (`dryRun`, `purge`) |
-| Audit | un bean `AuditSink`, ou `gdpr.audit.jdbc: true` |
+| Audit | un bean `AuditSink`, ou `gdpr.audit.jdbc: true` (avec `gdpr.blind-index.key`) |
 | Inventaire | `PersonalDataInventory.of(...)` |
 | Données existantes | `Migration` (`scan`, `migrate`) |
 | Cache des clés | `gdpr.cache.time-to-live` |

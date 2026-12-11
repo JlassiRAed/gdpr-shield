@@ -9,6 +9,12 @@
 
 La bibliothèque n'a fait l'objet d'aucun audit de sécurité externe.
 
+## Identifiant de la personne
+
+- `SubjectId` doit être un identifiant technique opaque (UUID, clé primaire), jamais un email ou un nom : la trace d'effacement et la table `gdpr_erasure` le conservent après l'effacement.
+- L'audit JDBC n'enregistre qu'une empreinte HMAC de l'identifiant, avec la clé d'index aveugle.
+- En mode Vault `delegated`, le nom de chaque clé est aléatoire.
+
 ## Recherche sur les données chiffrées (index aveugle)
 
 - Comparaison exacte uniquement : ni tri, ni préfixe, ni intervalle. La valeur doit être écrite exactement comme lors de sa protection.

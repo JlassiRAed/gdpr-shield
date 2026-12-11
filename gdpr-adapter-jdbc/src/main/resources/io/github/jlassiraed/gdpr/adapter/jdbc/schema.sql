@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS gdpr_erasure (
 -- For a table created by an earlier version.
 ALTER TABLE gdpr_erasure ADD COLUMN IF NOT EXISTS purged_at TIMESTAMP WITH TIME ZONE;
 
+-- subject_id holds a keyed fingerprint of the identifier, never the identifier itself.
 CREATE TABLE IF NOT EXISTS gdpr_audit (
     occurred_at TIMESTAMP WITH TIME ZONE NOT NULL,
     action      VARCHAR(32)  NOT NULL,

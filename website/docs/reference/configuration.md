@@ -22,7 +22,7 @@ description: Toutes les propriétés gdpr.* et les beans remplaçables.
 | `gdpr.purge.enabled` | `false` | Active la purge des données effacées |
 | `gdpr.purge.delay` | `30d` | Délai après l'effacement |
 | `gdpr.purge.cron` | `0 0 3 * * *` | Moment de la purge |
-| `gdpr.audit.jdbc` | `false` | Audit dans la table `gdpr_audit` |
+| `gdpr.audit.jdbc` | `false` | Audit dans la table `gdpr_audit` ; exige `gdpr.blind-index.key` |
 | `gdpr.metrics.enabled` | `true` | Compteur `gdpr.operations` |
 | `management.health.gdpr.enabled` | `true` | Indicateur de santé |
 | `gdpr.security.issuers[].uri` | — | Émetteur JWT de confiance |

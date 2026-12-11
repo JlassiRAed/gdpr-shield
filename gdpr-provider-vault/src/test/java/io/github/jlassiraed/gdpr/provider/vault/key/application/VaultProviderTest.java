@@ -1,5 +1,6 @@
 package io.github.jlassiraed.gdpr.provider.vault.key.application;
 
+import static java.nio.charset.StandardCharsets.US_ASCII;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -19,6 +20,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 class VaultProviderTest {
+
+    // SHA-256 of "default\0jane@example.com", as earlier versions named the key of jane.
+    private static final String LEGACY_JANE_KEY =
+            "gdpr-subject-d69dfdbae8939d68c2405ba2ab331905c8a434d650e4328f8666c8da7e566cb9";
 
     private final FakeVault vault = new FakeVault();
     private final SubjectId jane = SubjectId.of("jane@example.com");
@@ -67,8 +72,55 @@ class VaultProviderTest {
                 .isInstanceOf(SubjectErasedException.class);
     }
 
+    @Test
+    void namesKeysAtRandomRatherThanAfterTheSubject() {
+        new VaultTransitSubjectCipher(vault.connection(), new Keys()).encrypt(new byte[] {7}, jane);
+        new VaultTransitSubjectCipher(vault.connection(), new Keys()).encrypt(new byte[] {7}, jane);
+
+        assertThat(vault.keys).hasSize(2).doesNotContain(LEGACY_JANE_KEY);
+    }
+
+    @Test
+    void deletesItsOwnKeyWhenAnotherCallerCreatedOneFirst() {
+        vault.keys.add("gdpr-subject-winner");
+        var keys = new Keys() {
+            @Override
+            public WrappedKey saveIfAbsent(SubjectId subjectId, WrappedKey candidate) {
+                return super.saveIfAbsent(subjectId, new WrappedKey("gdpr-subject-winner".getBytes(US_ASCII)));
+            }
+        };
+
+        new VaultTransitSubjectCipher(vault.connection(), keys).encrypt(new byte[] {7}, jane);
+
+        assertThat(vault.keys).containsExactly("gdpr-subject-winner");
+    }
+
+    @Test
+    void keepsReadingAndErasingKeysNamedByEarlierVersions() {
+        var keys = new Keys();
+        keys.saveIfAbsent(jane, new WrappedKey(LEGACY_JANE_KEY.getBytes(US_ASCII)));
+        var cipher = new VaultTransitSubjectCipher(vault.connection(), keys);
+
+        byte[] encrypted = cipher.encrypt(new byte[] {7}, jane);
+        assertThat(cipher.decrypt(encrypted, jane)).containsExactly(7);
+        cipher.destroyKey(jane);
+
+        assertThat(vault.keys).isEmpty();
+    }
+
+    @Test
+    void finishesAnErasureThatAnEarlierVersionLeftUnfinished() {
+        var keys = new Keys();
+        keys.destroy(jane);
+        vault.keys.add(LEGACY_JANE_KEY);
+
+        new VaultTransitSubjectCipher(vault.connection(), keys).destroyKey(jane);
+
+        assertThat(vault.keys).isEmpty();
+    }
+
     /** Adapters may not depend on one another: a minimal repository of its own. */
-    private static final class Keys implements SubjectKeyRepository {
+    private static class Keys implements SubjectKeyRepository {
 
         private final Map<SubjectId, WrappedKey> keys = new HashMap<>();
         private final Set<SubjectId> erased = new HashSet<>();

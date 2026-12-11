@@ -27,9 +27,15 @@ AuditSink auditLog() {
 gdpr:
   audit:
     jdbc: true
+  blind-index:
+    key: ${GDPR_BLIND_INDEX_KEY}   # required with the JDBC audit
 ```
 
 The `gdpr_audit` table must exist (it is in the [JDBC script](../reference/api.md#tables)).
+
+The `subject_id` column holds an HMAC fingerprint of the identifier, computed with the blind index key, never the identifier itself: the table outlives erasures. To find the events of a person, search for all of their fingerprints: `subject_id IN (jdbcAuditSink.subjectFingerprints(subjectId))`, which also covers former keys.
+
+**Upgrading from an earlier version:** rows already written hold the identifier in clear. Delete or purge them according to your retention policy.
 
 :::caution
 An exception in an `AuditSink` propagates to the caller: an operation that cannot be traced is not reported as successful. With JPA, `REVEAL` is traced on every entity load: plan for the volume.

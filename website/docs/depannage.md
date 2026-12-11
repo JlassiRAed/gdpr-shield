@@ -21,5 +21,6 @@ description: Erreurs fréquentes, causes et solutions.
 | `Decryption failed: wrong key or altered data` | Mauvais propriétaire, donnée modifiée | Vérifier le `SubjectId` et le tenant |
 | `Cannot unwrap the data key` | Clé principale changée | Ajouter l'ancienne dans `previous-key-encryption-keys` |
 | `gdpr.vault.mode=delegated needs a persistent SubjectKeyRepository` | Pas de base | Ajouter un dépôt persistant |
+| `gdpr.audit.jdbc needs gdpr.blind-index.key` | Audit JDBC sans clé d'index aveugle | Définir `gdpr.blind-index.key` |
 | Azure non activé | `azure-identity` absent | Ajouter la dépendance |
 | Table `gdpr_...` introuvable | Schéma non créé | Voir [les tables](reference/api.md#tables) |

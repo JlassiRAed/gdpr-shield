@@ -37,6 +37,7 @@ gdpr:
 - Le moteur `transit` doit être activé ; en mode `envelope`, la clé nommée doit **déjà exister**.
 - `token-file` est relu avant chaque requête, ce qui convient à Vault Agent.
 - Le mode `delegated` exige un dépôt de clés persistant (JPA, JDBC ou MongoDB). **Pourquoi ?** Sans trace d'effacement persistante, une personne effacée retrouverait une clé après un redémarrage.
+- En mode `delegated`, chaque clé Transit reçoit un nom aléatoire (`gdpr-subject-<uuid>`), conservé dans le dépôt : il ne révèle rien de la personne. Les clés créées par une version précédente gardent leur nom.
 
 En mode délégué, le jeton ne doit pas pouvoir créer une clé en chiffrant, sinon un chiffrement concurrent d'un effacement pourrait la recréer :
 

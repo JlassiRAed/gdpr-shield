@@ -4,6 +4,9 @@ package io.github.jlassiraed.gdpr.core.subject.domain;
  * Identifies the person who owns some data, within a tenant.
  *
  * <p>Create with {@code SubjectId.of("42")} or {@code SubjectId.of("42").inTenant("acme")}.
+ *
+ * <p>Use an opaque technical identifier, never an email or a name: the erasure records keep it after
+ * the subject was erased.
  */
 public record SubjectId(String tenant, String value) {
 

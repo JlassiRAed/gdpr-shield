@@ -37,6 +37,7 @@ gdpr:
 - The `transit` engine must be enabled; in `envelope` mode, the named key must **already exist**.
 - `token-file` is re-read before every request, which suits Vault Agent.
 - `delegated` mode requires a persistent key repository (JPA, JDBC or MongoDB). **Why?** Without a persistent erasure record, an erased person would get a key again after a restart.
+- In `delegated` mode, each Transit key gets a random name (`gdpr-subject-<uuid>`), kept in the repository: it reveals nothing about the person. Keys created by an earlier version keep their name.
 
 In delegated mode, the token must not be able to create a key by encrypting, otherwise an encryption running concurrently with an erasure could recreate it:
 
