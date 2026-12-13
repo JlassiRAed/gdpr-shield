@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-adapter-mybatis</artifactId>
+    <name>GDPR Shield MyBatis Adapter</name>
     <description>MyBatis adapter: protects the objects written and read by mappers</description>
 
     <dependencies>

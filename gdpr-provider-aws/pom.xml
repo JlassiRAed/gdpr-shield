@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-provider-aws</artifactId>
+    <name>GDPR Shield AWS KMS Provider</name>
     <description>AWS KMS: key wrapping</description>
 
     <dependencies>

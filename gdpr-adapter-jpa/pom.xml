@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-adapter-jpa</artifactId>
+    <name>GDPR Shield JPA Adapter</name>
     <description>Hibernate adapter: protects entities transparently and stores the subject keys</description>
 
     <dependencies>

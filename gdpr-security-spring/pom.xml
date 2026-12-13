@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-security-spring</artifactId>
+    <name>GDPR Shield Spring Security</name>
     <description>Spring Security integration: the data subject of the current JWT</description>
 
     <dependencies>

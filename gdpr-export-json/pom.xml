@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-export-json</artifactId>
+    <name>GDPR Shield JSON Export</name>
     <description>Writes an export as JSON, record by record</description>
 
     <dependencies>

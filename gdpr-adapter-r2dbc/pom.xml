@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-adapter-r2dbc</artifactId>
+    <name>GDPR Shield R2DBC Adapter</name>
     <description>R2DBC adapter: key storage and a non-blocking facade</description>
 
     <dependencies>

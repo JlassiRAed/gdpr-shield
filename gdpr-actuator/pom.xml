@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-actuator</artifactId>
+    <name>GDPR Shield Actuator</name>
     <description>Health indicator and Micrometer metrics</description>
 
     <dependencies>

@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-provider-azure</artifactId>
+    <name>GDPR Shield Azure Key Vault Provider</name>
     <description>Azure Key Vault: key wrapping</description>
 
     <dependencies>

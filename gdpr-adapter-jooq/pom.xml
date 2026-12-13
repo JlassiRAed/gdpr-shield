@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-adapter-jooq</artifactId>
+    <name>GDPR Shield jOOQ Adapter</name>
     <description>jOOQ adapter: explicit protection of records</description>
 
     <dependencies>

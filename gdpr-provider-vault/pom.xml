@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-provider-vault</artifactId>
+    <name>GDPR Shield Vault Provider</name>
     <description>HashiCorp Vault Transit: key wrapping or delegated encryption</description>
 
     <dependencies>

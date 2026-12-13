@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-crypto</artifactId>
+    <name>GDPR Shield Crypto</name>
     <description>AES-GCM adapter of the encryption port</description>
 
     <dependencies>

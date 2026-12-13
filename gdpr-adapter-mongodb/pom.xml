@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-adapter-mongodb</artifactId>
+    <name>GDPR Shield MongoDB Adapter</name>
     <description>MongoDB adapter: protects Spring Data documents and stores the subject keys</description>
 
     <dependencies>

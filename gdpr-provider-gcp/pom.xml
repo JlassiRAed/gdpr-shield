@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-provider-gcp</artifactId>
+    <name>GDPR Shield Google Cloud KMS Provider</name>
     <description>Google Cloud KMS: key wrapping</description>
 
     <dependencies>

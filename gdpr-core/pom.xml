@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-core</artifactId>
+    <name>GDPR Shield Core</name>
     <description>Annotations, domain, ports and use cases. Depends on the JDK only.</description>
 
     <build>

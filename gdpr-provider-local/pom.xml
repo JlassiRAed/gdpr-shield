@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-provider-local</artifactId>
+    <name>GDPR Shield Local Provider</name>
     <description>Local key management provider, for development</description>
 
     <dependencies>

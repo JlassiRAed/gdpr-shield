@@ -11,6 +11,7 @@
     </parent>
 
     <artifactId>gdpr-spring-boot-starter</artifactId>
+    <name>GDPR Shield Spring Boot Starter</name>
     <description>Single dependency to use GDPR Shield with Spring Boot</description>
 
     <dependencies>
