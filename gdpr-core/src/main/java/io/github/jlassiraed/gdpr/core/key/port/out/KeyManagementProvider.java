@@ -25,9 +25,6 @@ public interface KeyManagementProvider {
         return wrap(unwrap(wrappedKey));
     }
 
-    /** Drops anything held in memory about this key, once it is no longer meant to be used. */
-    default void evict(WrappedKey wrappedKey) {}
-
     /** Reported to operators; the library does not change its behaviour on it. */
     default Set<ProviderCapability> capabilities() {
         return Set.of(ProviderCapability.WRAPPING);

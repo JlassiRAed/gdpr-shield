@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.name;
 
+import io.github.jlassiraed.gdpr.core.facade.application.DefaultGdpr;
 import io.github.jlassiraed.gdpr.core.key.application.EnvelopeSubjectCipher;
-import io.github.jlassiraed.gdpr.core.protection.application.DefaultGdpr;
 import io.github.jlassiraed.gdpr.core.protection.domain.PersonalData;
 import io.github.jlassiraed.gdpr.core.subject.domain.DataSubjectId;
 import io.github.jlassiraed.gdpr.crypto.cipher.application.AesGcmCipherEngine;

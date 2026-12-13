@@ -1,6 +1,6 @@
 package io.github.jlassiraed.gdpr.example;
 
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import java.util.Optional;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;

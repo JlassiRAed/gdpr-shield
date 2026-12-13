@@ -5,6 +5,7 @@ import io.github.jlassiraed.gdpr.core.key.domain.KeyRing;
 import io.github.jlassiraed.gdpr.core.key.domain.SubjectErasedException;
 import io.github.jlassiraed.gdpr.core.key.domain.WrappedKey;
 import io.github.jlassiraed.gdpr.core.key.port.out.CipherEngine;
+import io.github.jlassiraed.gdpr.core.key.port.out.KeyCache;
 import io.github.jlassiraed.gdpr.core.key.port.out.KeyManagementProvider;
 import io.github.jlassiraed.gdpr.core.key.port.out.SubjectCipher;
 import io.github.jlassiraed.gdpr.core.key.port.out.SubjectKeyRepository;
@@ -21,12 +22,21 @@ public final class EnvelopeSubjectCipher implements SubjectCipher {
     private final CipherEngine engine;
     private final KeyManagementProvider keyProvider;
     private final SubjectKeyRepository keys;
+    private final KeyCache keyCache;
 
+    /** For a provider used without a cache. */
     public EnvelopeSubjectCipher(
             CipherEngine engine, KeyManagementProvider keyProvider, SubjectKeyRepository keys) {
+        this(engine, keyProvider, keys, KeyCache.NONE);
+    }
+
+    /** @param keyCache told to drop the keys of an erased subject, usually the caching provider itself */
+    public EnvelopeSubjectCipher(
+            CipherEngine engine, KeyManagementProvider keyProvider, SubjectKeyRepository keys, KeyCache keyCache) {
         this.engine = Objects.requireNonNull(engine);
         this.keyProvider = Objects.requireNonNull(keyProvider);
         this.keys = Objects.requireNonNull(keys);
+        this.keyCache = Objects.requireNonNull(keyCache);
     }
 
     @Override
@@ -56,7 +66,7 @@ public final class EnvelopeSubjectCipher implements SubjectCipher {
         Optional<WrappedKey> destroyed = storedKey(subjectId);
         keys.destroy(subjectId);
         destroyed.map(KeyRing::read)
-                .ifPresent(ring -> ring.keys().forEach(keyProvider::evict));
+                .ifPresent(ring -> ring.keys().forEach(keyCache::evict));
     }
 
     private Optional<WrappedKey> storedKey(SubjectId subjectId) {

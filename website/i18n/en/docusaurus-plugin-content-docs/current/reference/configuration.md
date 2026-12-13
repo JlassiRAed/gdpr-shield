@@ -50,12 +50,12 @@ description: All gdpr.* properties and replaceable beans.
 | `ErasureRepository` | Another erasure storage |
 | `DataSubjectResolver` | Another owner rule (only one) |
 | `ValueCodec<T>` | New type |
-| `ErasureStep` | Additional cleanup |
-| `ErasedDataPurge` | Purge of erased data |
+| `ErasureStep` | Additional cleanup; to replace the starter's fingerprint erasure, name the bean `jpaFingerprintErasure` or `mongoFingerprintErasure` |
+| `ErasedDataPurge` | Purge of erased data; to replace the starter's one, name the bean `jpaErasedDataPurge` or `mongoErasedDataPurge` |
 | `AuditSink` | Audit destination (several allowed) |
 | `PersonalDataSource` | Export source (several allowed) |
 | `BlindIndexer` | Another fingerprint computation |
-| `AccessPolicy` | Another access control |
+| `AccessPolicy` | Another access control; a refusal throws the core's `AccessDeniedException` |
 
 ## Choice of key storage
 

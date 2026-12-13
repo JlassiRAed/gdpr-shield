@@ -8,12 +8,12 @@ import io.github.jlassiraed.gdpr.adapter.jpa.key.application.JpaSubjectKeyReposi
 import io.github.jlassiraed.gdpr.adapter.jpa.key.domain.SubjectKeyEntity;
 import io.github.jlassiraed.gdpr.core.CryptoException;
 import io.github.jlassiraed.gdpr.core.KeyManagementException;
+import io.github.jlassiraed.gdpr.core.facade.application.DefaultGdpr;
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.key.application.DataKeyRotation;
 import io.github.jlassiraed.gdpr.core.key.application.EnvelopeSubjectCipher;
 import io.github.jlassiraed.gdpr.core.key.application.KeyRotation;
-import io.github.jlassiraed.gdpr.core.protection.application.DefaultGdpr;
 import io.github.jlassiraed.gdpr.core.protection.domain.PersonalData;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.subject.domain.DataSubjectId;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
 import io.github.jlassiraed.gdpr.crypto.cipher.application.AesGcmCipherEngine;

@@ -83,7 +83,7 @@ gdpr:
 ```
 
 - **Both properties must be set** to enable the check. Without them, nothing is checked.
-- A refusal throws `AccessDeniedException` before anything happens.
+- A refusal throws the core's `AccessDeniedException` before anything happens; the starter answers it with a 403.
 - A process without an authenticated user (batch) is refused too: give it an authentication.
 - The name must match exactly the authority Spring Security builds from the token.
 - The rule applies to **every** call: once enabled, a user can no longer erase their own profile without that authority. For another rule, declare your own `AccessPolicy` bean.

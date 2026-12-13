@@ -4,12 +4,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.github.jlassiraed.gdpr.core.CryptoException;
 import io.github.jlassiraed.gdpr.core.key.domain.DataKey;
+import io.github.jlassiraed.gdpr.core.key.domain.KeyRing;
 import io.github.jlassiraed.gdpr.core.key.domain.WrappedKey;
 import io.github.jlassiraed.gdpr.core.key.port.out.CipherEngine;
 import io.github.jlassiraed.gdpr.core.key.port.out.KeyManagementProvider;
 import io.github.jlassiraed.gdpr.core.key.port.out.SubjectKeyRepository;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -50,6 +53,19 @@ class EnvelopeSubjectCipherTest {
         cipher.destroyKey(jane);
 
         assertThat(stored).isEmpty();
+    }
+
+    @Test
+    void dropsEveryKeyOfTheSubjectFromTheCacheOnDestruction() {
+        List<WrappedKey> evicted = new ArrayList<>();
+        var cached = new EnvelopeSubjectCipher(new XorEngine(), new InvertingProvider(), new MapRepository(), evicted::add);
+        WrappedKey current = new WrappedKey(new byte[] {1});
+        WrappedKey previous = new WrappedKey(new byte[] {2});
+        stored.put(jane, new KeyRing(current, Optional.of(previous)).stored());
+
+        cached.destroyKey(jane);
+
+        assertThat(evicted).containsExactly(current, previous);
     }
 
     private static final class XorEngine implements CipherEngine {

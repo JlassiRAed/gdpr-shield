@@ -2,8 +2,8 @@ package io.github.jlassiraed.gdpr.example;
 
 import io.github.jlassiraed.gdpr.adapter.json.export.application.JsonExportWriter;
 import io.github.jlassiraed.gdpr.core.erasure.application.ErasedDataPurgeService;
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.key.domain.SubjectErasedException;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
 import java.util.List;
 import java.util.UUID;

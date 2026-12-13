@@ -1,7 +1,7 @@
 package io.github.jlassiraed.gdpr.example;
 
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.migration.application.Migration;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

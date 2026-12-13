@@ -24,11 +24,11 @@ import java.util.stream.Stream;
  */
 public final class RetentionService {
 
-    private final List<RetentionHold> holds;
+    private final RetentionHold holds;
     private final Clock clock;
 
     public RetentionService(List<RetentionHold> holds, Clock clock) {
-        this.holds = List.copyOf(holds);
+        this.holds = RetentionHold.anyOf(holds);
         this.clock = Objects.requireNonNull(clock);
     }
 
@@ -88,8 +88,7 @@ public final class RetentionService {
     }
 
     private boolean isHeld(RetainedObject candidate, Field field) {
-        return holds.stream()
-                .anyMatch(hold -> hold.holds(candidate.subjectId(), candidate.entity().getClass(), field.getName()));
+        return holds.holds(candidate.subjectId(), candidate.entity().getClass(), field.getName());
     }
 
     private static Instant expiry(RetainedObject candidate, Field field) {

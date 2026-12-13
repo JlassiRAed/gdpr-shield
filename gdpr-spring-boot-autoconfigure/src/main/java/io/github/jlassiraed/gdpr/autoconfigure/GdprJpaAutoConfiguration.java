@@ -1,19 +1,21 @@
 package io.github.jlassiraed.gdpr.autoconfigure;
 
-import io.github.jlassiraed.gdpr.adapter.jpa.subject.application.HibernateReferenceAccess;
-import io.github.jlassiraed.gdpr.core.subject.port.out.ReferenceAccess;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import io.github.jlassiraed.gdpr.adapter.jpa.erasure.application.JpaFingerprintErasure;
-import io.github.jlassiraed.gdpr.adapter.jpa.erasure.domain.ErasureEntity;
-import io.github.jlassiraed.gdpr.core.erasure.port.out.ErasureRepository;
 import io.github.jlassiraed.gdpr.adapter.jpa.erasure.application.JpaErasureRepository;
+import io.github.jlassiraed.gdpr.adapter.jpa.erasure.application.JpaSubjectRecordStore;
+import io.github.jlassiraed.gdpr.adapter.jpa.erasure.domain.ErasureEntity;
 import io.github.jlassiraed.gdpr.adapter.jpa.key.application.JpaSubjectKeyRepository;
 import io.github.jlassiraed.gdpr.adapter.jpa.key.domain.SubjectKeyEntity;
 import io.github.jlassiraed.gdpr.adapter.jpa.protection.application.GdprIntegrator;
+import io.github.jlassiraed.gdpr.adapter.jpa.subject.application.HibernateReferenceAccess;
+import io.github.jlassiraed.gdpr.core.erasure.application.ErasedValuesPurge;
+import io.github.jlassiraed.gdpr.core.erasure.application.FingerprintErasure;
+import io.github.jlassiraed.gdpr.core.erasure.port.out.ErasedDataPurge;
+import io.github.jlassiraed.gdpr.core.erasure.port.out.ErasureRepository;
+import io.github.jlassiraed.gdpr.core.erasure.port.out.ErasureStep;
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.key.port.out.SubjectKeyRepository;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.retention.port.out.RetentionHold;
-import io.github.jlassiraed.gdpr.adapter.jpa.erasure.application.JpaErasedDataPurge;
+import io.github.jlassiraed.gdpr.core.subject.port.out.ReferenceAccess;
 import jakarta.persistence.EntityManagerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
@@ -22,6 +24,7 @@ import org.springframework.boot.autoconfigure.AutoConfigurationPackages;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration;
 import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -50,19 +53,20 @@ public class GdprJpaAutoConfiguration {
         return properties -> properties.put("hibernate.integrator_provider", GdprIntegrator.provider(gdpr::getObject));
     }
 
+    // Matched by name: the MongoDB configuration declares beans of the same types.
     @Bean
-    @ConditionalOnMissingBean
+    @ConditionalOnMissingBean(name = "jpaFingerprintErasure")
     @ConditionalOnProperty(name = "gdpr.jpa.erase-fingerprints", havingValue = "true", matchIfMissing = true)
-    JpaFingerprintErasure jpaFingerprintErasure(EntityManagerFactory entityManagerFactory) {
-        return new JpaFingerprintErasure(entityManagerFactory);
+    ErasureStep jpaFingerprintErasure(EntityManagerFactory entityManagerFactory) {
+        return new FingerprintErasure("jpa-fingerprints", new JpaSubjectRecordStore(entityManagerFactory));
     }
 
     @Bean
-    @ConditionalOnMissingBean
+    @ConditionalOnMissingBean(name = "jpaErasedDataPurge")
     @ConditionalOnProperty(name = "gdpr.purge.enabled", havingValue = "true")
-    JpaErasedDataPurge jpaErasedDataPurge(
+    ErasedDataPurge jpaErasedDataPurge(
             EntityManagerFactory entityManagerFactory, ObjectProvider<RetentionHold> holds) {
-        return new JpaErasedDataPurge(entityManagerFactory, holds.orderedStream().toList());
+        return new ErasedValuesPurge(new JpaSubjectRecordStore(entityManagerFactory), holds.orderedStream().toList());
     }
 
     @Bean

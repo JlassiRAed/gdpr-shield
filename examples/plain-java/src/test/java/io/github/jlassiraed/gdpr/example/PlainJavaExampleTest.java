@@ -2,8 +2,8 @@ package io.github.jlassiraed.gdpr.example;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.key.domain.SubjectErasedException;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
 import java.time.LocalDate;
 import java.util.List;

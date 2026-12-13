@@ -2,9 +2,10 @@ package io.github.jlassiraed.gdpr.core.protection.application;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.github.jlassiraed.gdpr.core.erasure.application.FakeErasureRepository;
+import io.github.jlassiraed.gdpr.core.facade.application.DefaultGdpr;
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.protection.domain.InvalidMappingException;
 import io.github.jlassiraed.gdpr.core.protection.domain.PersonalData;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
 import java.util.List;
 import org.junit.jupiter.params.ParameterizedTest;

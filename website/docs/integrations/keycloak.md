@@ -83,7 +83,7 @@ gdpr:
 ```
 
 - **Les deux propriétés doivent être définies** pour activer le contrôle. Sans elles, aucun contrôle n'est fait.
-- Un refus lève `AccessDeniedException` avant toute action.
+- Un refus lève l'`AccessDeniedException` du cœur avant toute action ; le starter y répond par un 403.
 - Un traitement sans utilisateur authentifié (batch) est refusé aussi : donnez-lui une authentification.
 - Le nom doit correspondre exactement à l'autorité que Spring Security construit à partir du jeton.
 - La règle s'applique à **tous** les appels : une fois activée, un utilisateur ne peut plus effacer son propre profil sans cette autorité. Pour une autre règle, déclarez votre bean `AccessPolicy`.

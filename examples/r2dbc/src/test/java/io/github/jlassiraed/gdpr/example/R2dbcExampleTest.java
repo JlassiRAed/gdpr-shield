@@ -3,8 +3,8 @@ package io.github.jlassiraed.gdpr.example;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.key.domain.SubjectErasedException;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;

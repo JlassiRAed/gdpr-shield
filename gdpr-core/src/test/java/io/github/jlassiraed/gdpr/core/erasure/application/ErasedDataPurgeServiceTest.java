@@ -64,13 +64,13 @@ class ErasedDataPurgeServiceTest {
     @Test
     void refusesToRunWithoutAnyPurge() {
         assertThatThrownBy(() -> new ErasedDataPurgeService(
-                        records, List.of(), List.of(), DELAY, Clock.systemUTC()))
+                        records, List.of(), event -> {}, DELAY, Clock.systemUTC()))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     private ErasedDataPurgeService service(ErasedDataPurge purge) {
         return new ErasedDataPurgeService(
-                records, List.of(purge), List.of(events::add), DELAY, Clock.fixed(NOW, ZoneOffset.UTC));
+                records, List.of(purge), events::add, DELAY, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private void erasedAt(SubjectId subjectId, Instant at) {

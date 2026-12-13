@@ -2,7 +2,7 @@ package io.github.jlassiraed.gdpr.autoconfigure;
 
 import io.github.jlassiraed.gdpr.adapter.jooq.protection.application.JooqProtection;
 import io.github.jlassiraed.gdpr.adapter.mybatis.protection.application.GdprMyBatisInterceptor;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import org.apache.ibatis.plugin.Interceptor;
 import org.jooq.DSLContext;
 import org.springframework.boot.autoconfigure.AutoConfiguration;

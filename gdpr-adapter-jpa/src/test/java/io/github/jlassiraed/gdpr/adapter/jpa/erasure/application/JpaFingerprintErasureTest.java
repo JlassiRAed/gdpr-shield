@@ -3,6 +3,7 @@ package io.github.jlassiraed.gdpr.adapter.jpa.erasure.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.jlassiraed.gdpr.adapter.jpa.TestDatabase;
+import io.github.jlassiraed.gdpr.core.erasure.application.FingerprintErasure;
 import io.github.jlassiraed.gdpr.core.protection.domain.PersonalData;
 import io.github.jlassiraed.gdpr.core.subject.domain.BelongsToSubject;
 import io.github.jlassiraed.gdpr.core.subject.domain.DataSubjectId;
@@ -76,7 +77,7 @@ class JpaFingerprintErasureTest {
 
     @Test
     void removesOnlyTheFingerprintsOfTheSubject() {
-        new JpaFingerprintErasure(entityManagerFactory).erase(SubjectId.of("1").inTenant("acme"));
+        erasure().erase(SubjectId.of("1").inTenant("acme"));
 
         inTransaction(em -> {
             assertThat(em.find(Account.class, 1L).emailIndex).isNull();
@@ -88,9 +89,13 @@ class JpaFingerprintErasureTest {
 
     @Test
     void leavesAnotherTenantAlone() {
-        new JpaFingerprintErasure(entityManagerFactory).erase(SubjectId.of("1").inTenant("other"));
+        erasure().erase(SubjectId.of("1").inTenant("other"));
 
         inTransaction(em -> assertThat(em.find(Account.class, 1L).emailIndex).isNotNull());
+    }
+
+    private FingerprintErasure erasure() {
+        return new FingerprintErasure("jpa-fingerprints", new JpaSubjectRecordStore(entityManagerFactory));
     }
 
     private void inTransaction(Consumer<EntityManager> work) {

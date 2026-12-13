@@ -3,10 +3,10 @@ package io.github.jlassiraed.gdpr.security.access.application;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.github.jlassiraed.gdpr.core.access.domain.AccessDeniedException;
 import io.github.jlassiraed.gdpr.core.access.domain.GuardedOperation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 

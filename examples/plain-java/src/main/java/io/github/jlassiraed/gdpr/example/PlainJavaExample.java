@@ -1,9 +1,9 @@
 package io.github.jlassiraed.gdpr.example;
 
+import io.github.jlassiraed.gdpr.core.facade.application.DefaultGdpr;
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.key.application.EnvelopeSubjectCipher;
 import io.github.jlassiraed.gdpr.core.key.domain.SubjectErasedException;
-import io.github.jlassiraed.gdpr.core.protection.application.DefaultGdpr;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
 import io.github.jlassiraed.gdpr.crypto.cipher.application.AesGcmCipherEngine;
 import io.github.jlassiraed.gdpr.provider.local.erasure.application.InMemoryErasureRepository;

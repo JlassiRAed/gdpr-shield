@@ -38,7 +38,7 @@ Functional errors extend `GdprException`.
 | `StorageException` | Storage of erasures or audit |
 | `ErasureIncompleteException` | Erasure not finished; `record()` gives the detail |
 
-Messages contain neither personal values nor keys. Access control throws Spring Security's `AccessDeniedException`.
+Messages contain neither personal values nor keys. Access control throws `AccessDeniedException` (`core.access.domain`), turned into a 403 by the starter in a web application.
 
 ## Tables
 

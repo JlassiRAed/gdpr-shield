@@ -1,5 +1,6 @@
 package io.github.jlassiraed.gdpr.core.access.port.out;
 
+import io.github.jlassiraed.gdpr.core.access.domain.AccessDeniedException;
 import io.github.jlassiraed.gdpr.core.access.domain.GuardedOperation;
 
 /**
@@ -13,8 +14,9 @@ public interface AccessPolicy {
     AccessPolicy ALLOW_ALL = operation -> {};
 
     /**
-     * Returns normally to allow the operation. To refuse it, throws the exception the application
-     * expects for a denied access, so that its own error handling applies.
+     * Returns normally to allow the operation.
+     *
+     * @throws AccessDeniedException to refuse it
      */
     void check(GuardedOperation operation);
 }

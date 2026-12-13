@@ -2,11 +2,11 @@ package io.github.jlassiraed.gdpr.autoconfigure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.key.port.out.KeyManagementProvider;
 import io.github.jlassiraed.gdpr.core.key.port.out.SubjectCipher;
 import io.github.jlassiraed.gdpr.core.protection.domain.InvalidMappingException;
 import io.github.jlassiraed.gdpr.core.protection.domain.PersonalData;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
 import io.github.jlassiraed.gdpr.core.subject.port.out.DataSubjectResolver;
 import java.util.Base64;

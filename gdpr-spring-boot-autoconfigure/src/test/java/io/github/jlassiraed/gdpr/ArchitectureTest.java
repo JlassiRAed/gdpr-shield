@@ -1,9 +1,11 @@
 package io.github.jlassiraed.gdpr;
 
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
@@ -22,6 +24,7 @@ class ArchitectureTest {
     private static final String PROVIDER = "..gdpr.provider..";
     private static final String ADAPTER = "..gdpr.adapter..";
     private static final String SECURITY = "..gdpr.security..";
+    private static final String FACADE = "..gdpr.core.facade..";
 
     // Layers, in every module
 
@@ -85,4 +88,24 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule conceptsHaveNoCycle =
             slices().matching("..gdpr.core.(*)..").should().beFreeOfCycles();
+
+    // Inside the core
+
+    // A use case reaches another concept through its ports; only the facade assembles use cases.
+    @ArchTest
+    static final ArchRule useCasesOfAConceptDoNotUseThoseOfAnother = slices()
+            .matching("..gdpr.core.(*).application..")
+            .should().notDependOnEachOther()
+            .ignoreDependency(resideInAPackage(FACADE), DescribedPredicate.alwaysTrue());
+
+    // Reflective walks are use case logic: the domain keeps values, rules and annotations.
+    @ArchTest
+    static final ArchRule domainUsesNoReflection = noClasses()
+            .that().resideInAPackage("..gdpr.core..domain..")
+            .should().dependOnClassesThat().resideInAPackage("java.lang.reflect..");
+
+    @ArchTest
+    static final ArchRule protectionPortsIgnoreOtherConcepts = noClasses()
+            .that().resideInAPackage("..gdpr.core.protection.port..")
+            .should().dependOnClassesThat().resideInAnyPackage("..gdpr.core.erasure..", "..gdpr.core.export..");
 }

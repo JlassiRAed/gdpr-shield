@@ -1,26 +1,27 @@
 package io.github.jlassiraed.gdpr.core.protection.application;
 
-import io.github.jlassiraed.gdpr.core.export.domain.ExportedRecord;
 import io.github.jlassiraed.gdpr.core.shared.Fields;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** Gathers the clear personal values of an object and of its nested objects. */
-final class ExportMapper {
+/** Gathers the personal values of an object and of its nested objects, as they currently are. */
+final class PersonalValues {
 
     private final ProtectedClasses classes;
     private final ObjectGraph graph;
 
-    ExportMapper(ProtectedClasses classes, ObjectGraph graph) {
+    PersonalValues(ProtectedClasses classes, ObjectGraph graph) {
         this.classes = classes;
         this.graph = graph;
     }
 
-    ExportedRecord toRecord(String source, Object entity) {
+    /** @return the values by path, in field order; unmodifiable, and possibly holding nulls */
+    Map<String, Object> of(Object entity) {
         // Several objects of one collection share a path: their values are then listed together.
         Map<String, List<Object>> values = new LinkedHashMap<>();
         for (ObjectGraph.Node node : graph.nodesFrom(entity)) {
@@ -31,7 +32,7 @@ final class ExportMapper {
         Map<String, Object> data = new LinkedHashMap<>();
         // Not a stream collector: those refuse null values.
         values.forEach((name, found) -> data.put(name, found.size() == 1 ? found.getFirst() : found));
-        return new ExportedRecord(source, entity.getClass().getSimpleName(), data);
+        return Collections.unmodifiableMap(data);
     }
 
     private Stream<Field> personalFields(Class<?> type) {

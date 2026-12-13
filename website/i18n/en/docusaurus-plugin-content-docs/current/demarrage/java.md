@@ -45,9 +45,9 @@ final class Customer {
 ## Step 2: assemble the library
 
 ```java
+import io.github.jlassiraed.gdpr.core.facade.application.DefaultGdpr;
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.key.application.EnvelopeSubjectCipher;
-import io.github.jlassiraed.gdpr.core.protection.application.DefaultGdpr;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.crypto.cipher.application.AesGcmCipherEngine;
 import io.github.jlassiraed.gdpr.provider.local.erasure.application.InMemoryErasureRepository;
 import io.github.jlassiraed.gdpr.provider.local.key.application.InMemorySubjectKeyRepository;

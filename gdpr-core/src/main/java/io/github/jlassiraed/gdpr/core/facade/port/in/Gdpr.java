@@ -1,7 +1,8 @@
-package io.github.jlassiraed.gdpr.core.protection.port.in;
+package io.github.jlassiraed.gdpr.core.facade.port.in;
 
 import io.github.jlassiraed.gdpr.core.erasure.port.in.SubjectErasure;
 import io.github.jlassiraed.gdpr.core.export.port.in.SubjectExport;
+import io.github.jlassiraed.gdpr.core.protection.port.in.DataProtection;
 
 /**
  * Entry point of the library, gathering every operation. Code that needs only some of them should

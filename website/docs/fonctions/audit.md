@@ -7,7 +7,7 @@ description: Tracer les opérations et surveiller la bibliothèque.
 
 ## Événements d'audit
 
-Les opérations `PROTECT`, `REVEAL`, `FORGET` et `EXPORT` produisent un `AuditEvent` : date, action, personne, type de l'objet, succès. Aucune valeur personnelle.
+Les opérations `PROTECT`, `REVEAL`, `FORGET` et `EXPORT` produisent un `AuditEvent` : date, action, personne, type de l'objet, succès. Aucune valeur personnelle. Un export produit un `EXPORT`, puis un `REVEAL` par objet exporté.
 
 ### Votre propre destination
 

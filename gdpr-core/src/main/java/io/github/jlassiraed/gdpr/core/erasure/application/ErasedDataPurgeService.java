@@ -32,7 +32,7 @@ public final class ErasedDataPurgeService {
 
     private final ErasureRepository records;
     private final List<ErasedDataPurge> purges;
-    private final List<AuditSink> auditSinks;
+    private final AuditSink auditSink;
     private final Duration delay;
     private final Clock clock;
 
@@ -40,12 +40,12 @@ public final class ErasedDataPurgeService {
     public ErasedDataPurgeService(
             ErasureRepository records,
             List<ErasedDataPurge> purges,
-            List<AuditSink> auditSinks,
+            AuditSink auditSink,
             Duration delay,
             Clock clock) {
         this.records = Objects.requireNonNull(records);
         this.purges = List.copyOf(purges);
-        this.auditSinks = List.copyOf(auditSinks);
+        this.auditSink = Objects.requireNonNull(auditSink);
         this.delay = Objects.requireNonNull(delay);
         this.clock = Objects.requireNonNull(clock);
         if (this.purges.isEmpty()) {
@@ -90,6 +90,6 @@ public final class ErasedDataPurgeService {
 
     private void audit(SubjectId subjectId, boolean successful) {
         AuditEvent event = new AuditEvent(clock.instant(), AuditAction.PURGE, subjectId, "", successful);
-        auditSinks.forEach(sink -> sink.record(event));
+        auditSink.record(event);
     }
 }

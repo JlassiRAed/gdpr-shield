@@ -38,7 +38,7 @@ Les erreurs fonctionnelles héritent de `GdprException`.
 | `StorageException` | Stockage des effacements ou de l'audit |
 | `ErasureIncompleteException` | Effacement non terminé ; `record()` donne le détail |
 
-Les messages ne contiennent ni valeur personnelle ni clé. Le contrôle d'accès lève l'`AccessDeniedException` de Spring Security.
+Les messages ne contiennent ni valeur personnelle ni clé. Le contrôle d'accès lève `AccessDeniedException` (`core.access.domain`), traduite en 403 par le starter dans une application web.
 
 ## Tables
 

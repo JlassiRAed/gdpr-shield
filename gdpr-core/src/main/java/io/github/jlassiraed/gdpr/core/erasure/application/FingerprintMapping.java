@@ -1,5 +1,9 @@
-package io.github.jlassiraed.gdpr.core.protection.domain;
+package io.github.jlassiraed.gdpr.core.erasure.application;
 
+import io.github.jlassiraed.gdpr.core.protection.domain.InvalidMappingException;
+import io.github.jlassiraed.gdpr.core.protection.domain.PersonalData;
+import io.github.jlassiraed.gdpr.core.protection.domain.ProtectNested;
+import io.github.jlassiraed.gdpr.core.shared.Fields;
 import java.lang.reflect.Field;
 import java.util.HashSet;
 import java.util.List;
@@ -9,12 +13,12 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
- * Where a persisted class holds search fingerprints ({@code indexedIn} fields), and how to find the
- * rows of one owner, as persistence adapters need to remove them on erasure.
+ * Where a stored class holds search fingerprints ({@code indexedIn} fields), and how to find the
+ * records of one owner, as the core needs to remove them on erasure.
  *
  * <p>Paths are dotted field names, such as {@code contact.phoneIndex}.
  */
-public record FingerprintMapping(List<String> fingerprintPaths, OwnerMapping owner) {
+record FingerprintMapping(List<String> fingerprintPaths, OwnerMapping owner) {
 
     /**
      * @param embedded whether a {@code @ProtectNested} field is stored inside the object declaring it
@@ -22,7 +26,7 @@ public record FingerprintMapping(List<String> fingerprintPaths, OwnerMapping own
      * @throws InvalidMappingException if it holds some but their owner cannot be found through
      *     {@code @DataSubjectId} and {@code @BelongsToSubject}
      */
-    public static Optional<FingerprintMapping> of(Class<?> type, Predicate<Field> embedded) {
+    static Optional<FingerprintMapping> of(Class<?> type, Predicate<Field> embedded) {
         List<String> paths = fingerprintPaths(type, "", embedded, new HashSet<>()).toList();
         return paths.isEmpty()
                 ? Optional.empty()
@@ -34,7 +38,7 @@ public record FingerprintMapping(List<String> fingerprintPaths, OwnerMapping own
         if (!enclosing.add(type)) {
             return Stream.empty();
         }
-        List<String> paths = OwnerMapping.fieldsOf(type)
+        List<String> paths = Fields.of(type)
                 .flatMap(field -> {
                     PersonalData personal = field.getAnnotation(PersonalData.class);
                     if (personal != null && !personal.indexedIn().isEmpty()) {

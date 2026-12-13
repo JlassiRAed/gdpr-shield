@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.jlassiraed.gdpr.adapter.mongodb.TestMongo;
+import io.github.jlassiraed.gdpr.core.erasure.application.ErasedValuesPurge;
 import io.github.jlassiraed.gdpr.core.protection.domain.InvalidMappingException;
 import io.github.jlassiraed.gdpr.core.protection.domain.PersonalData;
 import io.github.jlassiraed.gdpr.core.protection.domain.ProtectNested;
@@ -88,6 +89,7 @@ class MongoErasedDataPurgeTest {
     }
 
     private boolean purge(Class<?> type, RetentionHold... holds) {
-        return new MongoErasedDataPurge(template, () -> List.of(type), List.of(holds)).purge(SubjectId.of("1"));
+        return new ErasedValuesPurge(new MongoSubjectRecordStore(template, () -> List.of(type)), List.of(holds))
+                .purge(SubjectId.of("1"));
     }
 }

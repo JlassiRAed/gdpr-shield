@@ -1,6 +1,6 @@
 package io.github.jlassiraed.gdpr.autoconfigure;
 
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 

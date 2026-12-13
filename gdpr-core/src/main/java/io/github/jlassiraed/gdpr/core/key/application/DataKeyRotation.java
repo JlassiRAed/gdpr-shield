@@ -4,6 +4,7 @@ import io.github.jlassiraed.gdpr.core.KeyManagementException;
 import io.github.jlassiraed.gdpr.core.key.domain.KeyRing;
 import io.github.jlassiraed.gdpr.core.key.domain.WrappedKey;
 import io.github.jlassiraed.gdpr.core.key.port.out.CipherEngine;
+import io.github.jlassiraed.gdpr.core.key.port.out.KeyCache;
 import io.github.jlassiraed.gdpr.core.key.port.out.KeyManagementProvider;
 import io.github.jlassiraed.gdpr.core.key.port.out.RotatableKeyRepository;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
@@ -29,11 +30,20 @@ public final class DataKeyRotation {
     private final CipherEngine engine;
     private final KeyManagementProvider keyProvider;
     private final RotatableKeyRepository keys;
+    private final KeyCache keyCache;
 
+    /** For a provider used without a cache. */
     public DataKeyRotation(CipherEngine engine, KeyManagementProvider keyProvider, RotatableKeyRepository keys) {
+        this(engine, keyProvider, keys, KeyCache.NONE);
+    }
+
+    /** @param keyCache told to drop the retired key, usually the caching provider itself */
+    public DataKeyRotation(
+            CipherEngine engine, KeyManagementProvider keyProvider, RotatableKeyRepository keys, KeyCache keyCache) {
         this.engine = Objects.requireNonNull(engine);
         this.keyProvider = Objects.requireNonNull(keyProvider);
         this.keys = Objects.requireNonNull(keys);
+        this.keyCache = Objects.requireNonNull(keyCache);
     }
 
     /**
@@ -64,7 +74,7 @@ public final class DataKeyRotation {
             return;
         }
         replace(subjectId, stored, new KeyRing(ring.current(), Optional.empty()));
-        keyProvider.evict(ring.previous().get());
+        keyCache.evict(ring.previous().get());
     }
 
     private WrappedKey storedKey(SubjectId subjectId) {

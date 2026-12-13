@@ -3,6 +3,7 @@ package io.github.jlassiraed.gdpr.adapter.jpa.erasure.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.jlassiraed.gdpr.adapter.jpa.TestDatabase;
+import io.github.jlassiraed.gdpr.core.erasure.application.ErasedValuesPurge;
 import io.github.jlassiraed.gdpr.core.protection.domain.PersonalData;
 import io.github.jlassiraed.gdpr.core.retention.port.out.RetentionHold;
 import io.github.jlassiraed.gdpr.core.subject.domain.BelongsToSubject;
@@ -95,7 +96,8 @@ class JpaErasedDataPurgeTest {
     }
 
     private boolean purge(RetentionHold... holds) {
-        return new JpaErasedDataPurge(entityManagerFactory, List.of(holds)).purge(SubjectId.of("1"));
+        return new ErasedValuesPurge(new JpaSubjectRecordStore(entityManagerFactory), List.of(holds))
+                .purge(SubjectId.of("1"));
     }
 
     private void inTransaction(Consumer<EntityManager> work) {

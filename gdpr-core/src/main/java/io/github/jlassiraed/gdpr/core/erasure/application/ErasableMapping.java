@@ -1,5 +1,9 @@
-package io.github.jlassiraed.gdpr.core.protection.domain;
+package io.github.jlassiraed.gdpr.core.erasure.application;
 
+import io.github.jlassiraed.gdpr.core.protection.domain.InvalidMappingException;
+import io.github.jlassiraed.gdpr.core.protection.domain.PersonalData;
+import io.github.jlassiraed.gdpr.core.protection.domain.ProtectNested;
+import io.github.jlassiraed.gdpr.core.shared.Fields;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
@@ -14,21 +18,21 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
- * Where a persisted class holds encrypted values, and how to find the rows of one owner, as
+ * Where a stored class holds encrypted values, and how to find the records of one owner, as
  * persistence adapters need to remove the values left unreadable by an erasure.
  *
  * <p>Paths are dotted field names, such as {@code contact.phone}.
  */
-public record ErasableMapping(List<Value> values, OwnerMapping owner) {
+record ErasableMapping(List<Value> values, OwnerMapping owner) {
 
     /**
      * @param field path of the {@code @PersonalData} field, as retention holds name it
      * @param storedPath path of the field holding its encrypted value
      */
-    public record Value(String field, String storedPath) {}
+    record Value(String field, String storedPath) {}
 
     /** The stored paths to clear, and those a retention hold keeps. */
-    public record Selection(List<String> clearable, List<String> held) {}
+    record Selection(List<String> clearable, List<String> held) {}
 
     /**
      * @param embedded whether a {@code @ProtectNested} object is stored inside the object declaring it
@@ -36,7 +40,7 @@ public record ErasableMapping(List<Value> values, OwnerMapping owner) {
      * @return empty if the class holds no encrypted value
      * @throws InvalidMappingException if some values cannot be reached, or their owner cannot be found
      */
-    public static Optional<ErasableMapping> of(
+    static Optional<ErasableMapping> of(
             Class<?> type, Predicate<Field> embedded, Predicate<Class<?>> storedApart) {
         List<Value> values = new Walk(embedded, storedApart, new HashSet<>()).values(type, "").toList();
         return values.isEmpty()
@@ -44,7 +48,7 @@ public record ErasableMapping(List<Value> values, OwnerMapping owner) {
                 : Optional.of(new ErasableMapping(values, OwnerMapping.of(type)));
     }
 
-    public Selection select(Predicate<String> isHeld) {
+    Selection select(Predicate<String> isHeld) {
         return new Selection(storedPaths(isHeld.negate()), storedPaths(isHeld));
     }
 
@@ -62,7 +66,7 @@ public record ErasableMapping(List<Value> values, OwnerMapping owner) {
             if (!enclosing.add(type)) {
                 return Stream.empty();
             }
-            List<Value> values = OwnerMapping.fieldsOf(type)
+            List<Value> values = Fields.of(type)
                     .flatMap(field -> valuesOf(field, prefix))
                     .toList();
             enclosing.remove(type);
@@ -128,7 +132,7 @@ public record ErasableMapping(List<Value> values, OwnerMapping owner) {
             if (type == Object.class || type.isInterface() || Modifier.isAbstract(type.getModifiers())) {
                 return true;
             }
-            return visited.add(type) && OwnerMapping.fieldsOf(type)
+            return visited.add(type) && Fields.of(type)
                     .anyMatch(field -> isEncrypted(field)
                             || field.isAnnotationPresent(ProtectNested.class)
                             && elementType(field)

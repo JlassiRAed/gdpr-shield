@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.jlassiraed.gdpr.adapter.mongodb.TestMongo;
+import io.github.jlassiraed.gdpr.core.erasure.application.FingerprintErasure;
 import io.github.jlassiraed.gdpr.core.protection.domain.InvalidMappingException;
 import io.github.jlassiraed.gdpr.core.protection.domain.PersonalData;
 import io.github.jlassiraed.gdpr.core.protection.domain.ProtectNested;
@@ -67,7 +68,7 @@ class MongoFingerprintErasureTest {
         template.save(new Member("1"));
         template.save(new Member("2"));
 
-        new MongoFingerprintErasure(template, () -> List.of(Member.class)).erase(SubjectId.of("1"));
+        erasure(Member.class).erase(SubjectId.of("1"));
 
         Member erased = template.findById("1", Member.class);
         Member kept = template.findById("2", Member.class);
@@ -80,8 +81,12 @@ class MongoFingerprintErasureTest {
 
     @Test
     void failsWhenTheOwnerIsBehindAReference() {
-        var erasure = new MongoFingerprintErasure(template, () -> List.of(Referencing.class));
+        var erasure = erasure(Referencing.class);
 
         assertThatThrownBy(() -> erasure.erase(SubjectId.of("1"))).isInstanceOf(InvalidMappingException.class);
+    }
+
+    private FingerprintErasure erasure(Class<?> type) {
+        return new FingerprintErasure("mongodb-fingerprints", new MongoSubjectRecordStore(template, () -> List.of(type)));
     }
 }

@@ -1,15 +1,25 @@
-package io.github.jlassiraed.gdpr.core.protection.application;
+package io.github.jlassiraed.gdpr.core.facade.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.entry;
+import static org.assertj.core.api.Assertions.tuple;
+
 import io.github.jlassiraed.gdpr.core.CryptoException;
 import io.github.jlassiraed.gdpr.core.access.domain.GuardedOperation;
+import io.github.jlassiraed.gdpr.core.audit.domain.AuditAction;
+import io.github.jlassiraed.gdpr.core.audit.domain.AuditEvent;
 import io.github.jlassiraed.gdpr.core.erasure.application.FakeErasureRepository;
+import io.github.jlassiraed.gdpr.core.erasure.domain.ErasureIncompleteException;
 import io.github.jlassiraed.gdpr.core.erasure.domain.ErasureRecord;
+import io.github.jlassiraed.gdpr.core.erasure.domain.ErasureStatus;
+import io.github.jlassiraed.gdpr.core.erasure.port.out.ErasureStep;
+import io.github.jlassiraed.gdpr.core.export.domain.ExportedRecord;
+import io.github.jlassiraed.gdpr.core.export.port.out.PersonalDataSource;
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.key.domain.SubjectErasedException;
+import io.github.jlassiraed.gdpr.core.protection.application.FakeSubjectCipher;
 import io.github.jlassiraed.gdpr.core.protection.domain.PersonalData;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.subject.domain.BelongsToSubject;
 import io.github.jlassiraed.gdpr.core.subject.domain.DataSubjectId;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
@@ -23,6 +33,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class DefaultGdprTest {
@@ -229,5 +240,124 @@ class DefaultGdprTest {
 
         assertThatThrownBy(() -> guarded.forget(jane)).hasMessage("denied");
         assertThat(guarded.reveal(person, jane).email).isEqualTo("jane@example.com");
+    }
+
+    @Test
+    void auditsEachOperationWithItsOutcome() {
+        List<AuditEvent> events = new ArrayList<>();
+        Gdpr audited = DefaultGdpr.builder(new FakeSubjectCipher(), new FakeErasureRepository())
+                .auditSink(events::add)
+                .build();
+        Person person = audited.protect(new Person(), jane);
+        audited.reveal(person, jane);
+        Person forged = new Person();
+        forged.email = "gdpr:typed-by-a-user";
+
+        assertThatThrownBy(() -> audited.protect(forged, jane)).isInstanceOf(CryptoException.class);
+        audited.forget(jane);
+
+        assertThat(events)
+                .extracting(AuditEvent::action, AuditEvent::dataType, AuditEvent::successful)
+                .containsExactly(
+                        tuple(AuditAction.PROTECT, "Person", true),
+                        tuple(AuditAction.REVEAL, "Person", true),
+                        tuple(AuditAction.PROTECT, "Person", false),
+                        tuple(AuditAction.FORGET, "", true));
+    }
+
+    @Test
+    void reportsAnIncompleteErasure() {
+        List<AuditEvent> events = new ArrayList<>();
+        Gdpr gdprWithFailingStep = DefaultGdpr.builder(new FakeSubjectCipher(), new FakeErasureRepository())
+                .auditSink(events::add)
+                .erasureStep(failingStep("index"))
+                .build();
+
+        assertThatThrownBy(() -> gdprWithFailingStep.forget(jane))
+                .isInstanceOfSatisfying(ErasureIncompleteException.class, incomplete -> {
+                    assertThat(incomplete.record().status()).isEqualTo(ErasureStatus.PARTIALLY_COMPLETED);
+                    assertThat(incomplete.record().failedSteps()).containsExactly("index");
+                });
+        assertThat(events)
+                .extracting(AuditEvent::action, AuditEvent::successful)
+                .containsExactly(tuple(AuditAction.FORGET, false));
+    }
+
+    @Test
+    void auditsAnExportWhenItIsAskedFor() {
+        Person stored = gdpr.protect(new Person(), jane);
+        List<AuditEvent> events = new ArrayList<>();
+        Gdpr exporting = DefaultGdpr.builder(new FakeSubjectCipher(), new FakeErasureRepository())
+                .auditSink(events::add)
+                .dataSource(source("crm", stored))
+                .build();
+
+        List<ExportedRecord> exported = exporting.export(jane).toList();
+
+        assertThat(exported).singleElement().satisfies(record -> {
+            assertThat(record.source()).isEqualTo("crm");
+            assertThat(record.type()).isEqualTo("Person");
+            assertThat(record.data()).containsEntry("email", "jane@example.com");
+        });
+        // Each exported object is decrypted by a reveal, audited as such.
+        assertThat(events)
+                .extracting(AuditEvent::action, AuditEvent::successful)
+                .containsExactly(tuple(AuditAction.EXPORT, true), tuple(AuditAction.REVEAL, true));
+    }
+
+    @Test
+    void refusedExportReadsNoSourceAndAuditsNothing() {
+        List<AuditEvent> events = new ArrayList<>();
+        List<SubjectId> read = new ArrayList<>();
+        Gdpr guarded = DefaultGdpr.builder(new FakeSubjectCipher(), new FakeErasureRepository())
+                .auditSink(events::add)
+                .accessPolicy(operation -> {
+                    throw new IllegalStateException("denied");
+                })
+                .dataSource(new PersonalDataSource() {
+                    @Override
+                    public String name() {
+                        return "crm";
+                    }
+
+                    @Override
+                    public Stream<?> dataOf(SubjectId subjectId) {
+                        read.add(subjectId);
+                        return Stream.empty();
+                    }
+                })
+                .build();
+
+        assertThatThrownBy(() -> guarded.export(jane)).hasMessage("denied");
+        assertThat(read).isEmpty();
+        assertThat(events).isEmpty();
+    }
+
+    private static PersonalDataSource source(String name, Object... objects) {
+        return new PersonalDataSource() {
+            @Override
+            public String name() {
+                return name;
+            }
+
+            @Override
+            public Stream<?> dataOf(SubjectId subjectId) {
+                return Stream.of(objects);
+            }
+        };
+    }
+
+    private static ErasureStep failingStep(String name) {
+        return new ErasureStep() {
+            @Override
+            public String name() {
+                return name;
+            }
+
+            @Override
+            public void erase(SubjectId subjectId) {
+                throw new IllegalStateException("unavailable");
+            }
+        };
     }
 }

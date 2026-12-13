@@ -33,6 +33,6 @@ La bibliothèque n'a fait l'objet d'aucun audit de sécurité externe.
 
 ## Accès
 
-`forget`, `retryErasures` et `export` ne sont contrôlés que si `gdpr.security.erasure-authority` et `gdpr.security.export-authority` sont définis. Le contrôle passe par le port `AccessPolicy` : une application peut déclarer son propre bean `AccessPolicy` pour une autre règle. Un refus lève l'`AccessDeniedException` de Spring Security, avant toute action et tout audit. L'utilisateur connecté n'est jamais supposé propriétaire des données.
+`forget`, `retryErasures` et `export` ne sont contrôlés que si `gdpr.security.erasure-authority` et `gdpr.security.export-authority` sont définis. Le contrôle passe par le port `AccessPolicy` : une application peut déclarer son propre bean `AccessPolicy` pour une autre règle. Un refus lève l'`AccessDeniedException` du cœur (`core.access.domain`), avant toute action et tout audit ; dans une application web, le starter y répond par un 403 (`ProblemDetail`). L'utilisateur connecté n'est jamais supposé propriétaire des données.
 
 Voir aussi [effacement](erasure.md).

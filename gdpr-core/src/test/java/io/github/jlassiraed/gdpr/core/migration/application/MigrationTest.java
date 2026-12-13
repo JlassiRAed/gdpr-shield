@@ -3,14 +3,14 @@ package io.github.jlassiraed.gdpr.core.migration.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.jlassiraed.gdpr.core.erasure.application.FakeErasureRepository;
+import io.github.jlassiraed.gdpr.core.facade.application.DefaultGdpr;
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.migration.domain.MigrationCandidate;
 import io.github.jlassiraed.gdpr.core.migration.domain.MigrationReport;
 import io.github.jlassiraed.gdpr.core.migration.port.out.MigrationCheckpoint;
 import io.github.jlassiraed.gdpr.core.migration.port.out.MigrationSource;
-import io.github.jlassiraed.gdpr.core.protection.application.DefaultGdpr;
 import io.github.jlassiraed.gdpr.core.protection.application.FakeSubjectCipher;
 import io.github.jlassiraed.gdpr.core.protection.domain.PersonalData;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.subject.domain.DataSubjectId;
 import java.util.HashMap;
 import java.util.List;

@@ -16,6 +16,8 @@ gdpr:
     maximum-size: 1000
 ```
 
+Sans Spring, `CachingKeyManagementProvider` enveloppe le provider ; passez-le aussi, comme `KeyCache`, à `EnvelopeSubjectCipher` et `DataKeyRotation` pour qu'ils retirent du cache les clés détruites.
+
 **Le compromis :** les clés déchiffrées restent en mémoire pendant cette durée. Un effacement reste effectif immédiatement, car la trace est relue dans le dépôt à chaque opération. Sans objet en mode délégué.
 
 ## Rotation de la clé principale

@@ -15,7 +15,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 /**
  * Reads the owner from {@link DataSubjectId}, following {@link BelongsToSubject} references.
@@ -37,20 +36,13 @@ public final class AnnotationDataSubjectResolver implements DataSubjectResolver 
         Set<Object> visited = Collections.newSetFromMap(new IdentityHashMap<>());
         Object current = entity;
         while (current != null && visited.add(current)) {
-            Optional<DataSubjectId> declaration = declarationOn(current.getClass());
-            if (declaration.isPresent()) {
-                return subjectOf(current, declaration.get());
+            DataSubjectId declaration = current.getClass().getAnnotation(DataSubjectId.class);
+            if (declaration != null) {
+                return subjectOf(current, declaration);
             }
             current = ownerOf(current);
         }
         return Optional.empty();
-    }
-
-    private static Optional<DataSubjectId> declarationOn(Class<?> type) {
-        return Stream.<Class<?>>iterate(type, Objects::nonNull, Class::getSuperclass)
-                .map(declaring -> declaring.getAnnotation(DataSubjectId.class))
-                .filter(Objects::nonNull)
-                .findFirst();
     }
 
     private Object ownerOf(Object entity) {

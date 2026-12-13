@@ -1,7 +1,7 @@
 package io.github.jlassiraed.gdpr.example;
 
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.key.domain.SubjectErasedException;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
 import io.github.jlassiraed.gdpr.security.subject.application.AuthenticatedSubject;
 import org.springframework.http.HttpStatus;

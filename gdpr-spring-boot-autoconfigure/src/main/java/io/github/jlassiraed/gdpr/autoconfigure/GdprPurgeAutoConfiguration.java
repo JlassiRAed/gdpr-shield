@@ -1,5 +1,6 @@
 package io.github.jlassiraed.gdpr.autoconfigure;
 
+import io.github.jlassiraed.gdpr.core.audit.application.CompositeAuditSink;
 import io.github.jlassiraed.gdpr.core.audit.port.out.AuditSink;
 import io.github.jlassiraed.gdpr.core.erasure.application.ErasedDataPurgeService;
 import io.github.jlassiraed.gdpr.core.erasure.domain.PurgeReport;
@@ -35,7 +36,7 @@ public class GdprPurgeAutoConfiguration {
         return new ErasedDataPurgeService(
                 records,
                 purges.orderedStream().toList(),
-                auditSinks.orderedStream().toList(),
+                new CompositeAuditSink(auditSinks.orderedStream().toList()),
                 properties.purge().delay(),
                 Clock.systemUTC());
     }

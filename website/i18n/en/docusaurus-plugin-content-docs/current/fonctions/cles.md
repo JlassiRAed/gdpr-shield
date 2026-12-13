@@ -16,6 +16,8 @@ gdpr:
     maximum-size: 1000
 ```
 
+Without Spring, `CachingKeyManagementProvider` wraps the provider; also pass it, as a `KeyCache`, to `EnvelopeSubjectCipher` and `DataKeyRotation` so that they remove destroyed keys from the cache.
+
 **The trade-off:** decrypted keys stay in memory for that duration. An erasure still takes effect immediately, because the record is re-read from the repository on every operation. Irrelevant in delegated mode.
 
 ## Master key rotation

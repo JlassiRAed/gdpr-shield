@@ -1,26 +1,25 @@
 package io.github.jlassiraed.gdpr.autoconfigure;
 
 import io.github.jlassiraed.gdpr.core.access.port.out.AccessPolicy;
-import io.github.jlassiraed.gdpr.core.subject.application.AnnotationDataSubjectResolver;
-import io.github.jlassiraed.gdpr.core.subject.port.out.ReferenceAccess;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import io.github.jlassiraed.gdpr.crypto.index.application.HmacBlindIndexer;
-import io.github.jlassiraed.gdpr.core.protection.port.out.BlindIndexer;
-import io.github.jlassiraed.gdpr.core.export.port.out.PersonalDataSource;
 import io.github.jlassiraed.gdpr.core.audit.port.out.AuditSink;
-import io.github.jlassiraed.gdpr.core.key.application.CachingKeyManagementProvider;
-import io.github.jlassiraed.gdpr.core.erasure.port.out.ErasureStep;
 import io.github.jlassiraed.gdpr.core.erasure.port.out.ErasureRepository;
+import io.github.jlassiraed.gdpr.core.erasure.port.out.ErasureStep;
+import io.github.jlassiraed.gdpr.core.export.port.out.PersonalDataSource;
+import io.github.jlassiraed.gdpr.core.facade.application.DefaultGdpr;
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
+import io.github.jlassiraed.gdpr.core.key.application.CachingKeyManagementProvider;
 import io.github.jlassiraed.gdpr.core.key.application.EnvelopeSubjectCipher;
 import io.github.jlassiraed.gdpr.core.key.port.out.CipherEngine;
 import io.github.jlassiraed.gdpr.core.key.port.out.KeyManagementProvider;
 import io.github.jlassiraed.gdpr.core.key.port.out.SubjectCipher;
 import io.github.jlassiraed.gdpr.core.key.port.out.SubjectKeyRepository;
-import io.github.jlassiraed.gdpr.core.protection.application.DefaultGdpr;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
+import io.github.jlassiraed.gdpr.core.protection.port.out.BlindIndexer;
 import io.github.jlassiraed.gdpr.core.protection.port.out.ValueCodec;
+import io.github.jlassiraed.gdpr.core.subject.application.AnnotationDataSubjectResolver;
 import io.github.jlassiraed.gdpr.core.subject.port.out.DataSubjectResolver;
+import io.github.jlassiraed.gdpr.core.subject.port.out.ReferenceAccess;
 import io.github.jlassiraed.gdpr.crypto.cipher.application.AesGcmCipherEngine;
+import io.github.jlassiraed.gdpr.crypto.index.application.HmacBlindIndexer;
 import io.github.jlassiraed.gdpr.provider.local.erasure.application.InMemoryErasureRepository;
 import io.github.jlassiraed.gdpr.provider.local.key.application.InMemorySubjectKeyRepository;
 import io.github.jlassiraed.gdpr.provider.local.key.application.LocalKeyManagementProvider;
@@ -29,6 +28,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -102,14 +102,12 @@ public class GdprAutoConfiguration {
         SubjectCipher subjectCipher(
                 CipherEngine engine, KeyManagementProvider provider, SubjectKeyRepository keys,
                 GdprProperties properties) {
-            return new EnvelopeSubjectCipher(engine, cached(provider, properties.cache()), keys);
-        }
-
-        private static KeyManagementProvider cached(KeyManagementProvider provider, GdprProperties.Cache cache) {
+            GdprProperties.Cache cache = properties.cache();
             if (cache == null || cache.timeToLive() == null) {
-                return provider;
+                return new EnvelopeSubjectCipher(engine, provider, keys);
             }
-            return new CachingKeyManagementProvider(provider, cache.timeToLive(), cache.maximumSize());
+            var cached = new CachingKeyManagementProvider(provider, cache.timeToLive(), cache.maximumSize());
+            return new EnvelopeSubjectCipher(engine, cached, keys, cached);
         }
 
         @Bean

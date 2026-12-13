@@ -12,3 +12,4 @@ io.github.jlassiraed.gdpr.autoconfigure.GdprPersistenceToolsAutoConfiguration
 io.github.jlassiraed.gdpr.autoconfigure.GdprAwsAutoConfiguration
 io.github.jlassiraed.gdpr.autoconfigure.GdprGcpAutoConfiguration
 io.github.jlassiraed.gdpr.autoconfigure.GdprPurgeAutoConfiguration
+io.github.jlassiraed.gdpr.autoconfigure.GdprWebAutoConfiguration

@@ -2,8 +2,8 @@ package io.github.jlassiraed.gdpr.autoconfigure;
 
 import io.github.jlassiraed.gdpr.adapter.r2dbc.key.application.R2dbcSubjectKeyRepository;
 import io.github.jlassiraed.gdpr.adapter.r2dbc.protection.application.ReactiveGdpr;
+import io.github.jlassiraed.gdpr.core.facade.port.in.Gdpr;
 import io.github.jlassiraed.gdpr.core.key.port.out.SubjectKeyRepository;
-import io.github.jlassiraed.gdpr.core.protection.port.in.Gdpr;
 import io.r2dbc.spi.ConnectionFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;

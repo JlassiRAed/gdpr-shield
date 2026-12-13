@@ -1,25 +1,25 @@
-package io.github.jlassiraed.gdpr.core.protection.domain;
+package io.github.jlassiraed.gdpr.core.erasure.application;
 
+import io.github.jlassiraed.gdpr.core.erasure.port.out.SubjectRecordStore;
+import io.github.jlassiraed.gdpr.core.protection.domain.InvalidMappingException;
+import io.github.jlassiraed.gdpr.core.shared.Fields;
 import io.github.jlassiraed.gdpr.core.subject.domain.BelongsToSubject;
 import io.github.jlassiraed.gdpr.core.subject.domain.DataSubjectId;
 import io.github.jlassiraed.gdpr.core.subject.domain.SubjectId;
 import java.lang.reflect.Field;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 /**
- * How to find the rows of one owner of a persisted class, through {@code @DataSubjectId} and
+ * How to find the records of one owner of a stored class, through {@code @DataSubjectId} and
  * {@code @BelongsToSubject}. Paths are dotted field names, such as {@code customer.id}.
  */
-public final class OwnerMapping {
+final class OwnerMapping {
 
     private record Property(String path, Class<?> type) {}
 
@@ -37,19 +37,26 @@ public final class OwnerMapping {
     }
 
     static boolean isDeclaredBy(Class<?> type) {
-        return declarationOn(type).isPresent() || references(type).size() == 1;
-    }
-
-    /** Whether the owner fields belong to another object than the one of this class. */
-    public boolean isOwnedThroughReference() {
-        return id.path().contains(".");
+        return type.isAnnotationPresent(DataSubjectId.class) || references(type).size() == 1;
     }
 
     /**
-     * The values the owner fields of the subject's rows have, by path. Empty if the subject cannot
-     * own any row, for instance because its identifier does not have the right form.
+     * @throws InvalidMappingException if the owner is reached through a reference that the store
+     *     cannot follow in a query
      */
-    public Optional<Map<String, Object>> criteriaFor(SubjectId subjectId) {
+    OwnerMapping reachableBy(SubjectRecordStore store, Class<?> type) {
+        boolean throughReference = id.path().contains(".");
+        if (throughReference && !store.followsReferences()) {
+            throw new InvalidMappingException("Cannot find the owner of the data held by " + type.getName());
+        }
+        return this;
+    }
+
+    /**
+     * The values the owner fields of the subject's records have, by path. Empty if the subject cannot
+     * own any record, for instance because its identifier does not have the right form.
+     */
+    Optional<Map<String, Object>> criteriaFor(SubjectId subjectId) {
         // A class without a tenant field only holds data of the default tenant.
         if (tenant.isEmpty() && !subjectId.tenant().equals(SubjectId.DEFAULT_TENANT)) {
             return Optional.empty();
@@ -63,31 +70,19 @@ public final class OwnerMapping {
         return complete ? Optional.of(criteria) : Optional.empty();
     }
 
-    static Stream<Field> fieldsOf(Class<?> type) {
-        return Stream.<Class<?>>iterate(type, Objects::nonNull, Class::getSuperclass)
-                .flatMap(declaring -> Arrays.stream(declaring.getDeclaredFields()));
-    }
-
-    private static Optional<DataSubjectId> declarationOn(Class<?> type) {
-        return Stream.<Class<?>>iterate(type, Objects::nonNull, Class::getSuperclass)
-                .map(declaring -> declaring.getAnnotation(DataSubjectId.class))
-                .filter(Objects::nonNull)
-                .findFirst();
-    }
-
     private static List<Field> references(Class<?> type) {
-        return fieldsOf(type)
+        return Fields.of(type)
                 .filter(field -> field.isAnnotationPresent(BelongsToSubject.class))
                 .toList();
     }
 
     private static OwnerMapping ownedBy(Class<?> type, String prefix, Set<Class<?>> visited) {
-        Optional<DataSubjectId> declared = declarationOn(type);
-        if (declared.isPresent()) {
-            Optional<Property> tenant = Optional.of(declared.get().tenant())
+        DataSubjectId declared = type.getAnnotation(DataSubjectId.class);
+        if (declared != null) {
+            Optional<Property> tenant = Optional.of(declared.tenant())
                     .filter(name -> !name.isEmpty())
                     .map(name -> property(type, prefix, name));
-            return new OwnerMapping(property(type, prefix, declared.get().value()), tenant);
+            return new OwnerMapping(property(type, prefix, declared.value()), tenant);
         }
         List<Field> references = references(type);
         if (references.size() != 1 || !visited.add(type)) {
@@ -98,7 +93,7 @@ public final class OwnerMapping {
     }
 
     private static Property property(Class<?> type, String prefix, String name) {
-        Field field = fieldsOf(type)
+        Field field = Fields.of(type)
                 .filter(candidate -> candidate.getName().equals(name))
                 .findFirst()
                 .orElseThrow(() -> new InvalidMappingException("No field " + name + " in " + type.getName()));

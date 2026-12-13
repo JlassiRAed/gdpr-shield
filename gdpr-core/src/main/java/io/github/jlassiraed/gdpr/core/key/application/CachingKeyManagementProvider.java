@@ -3,6 +3,7 @@ package io.github.jlassiraed.gdpr.core.key.application;
 import io.github.jlassiraed.gdpr.core.key.domain.DataKey;
 import io.github.jlassiraed.gdpr.core.key.domain.ProviderCapability;
 import io.github.jlassiraed.gdpr.core.key.domain.WrappedKey;
+import io.github.jlassiraed.gdpr.core.key.port.out.KeyCache;
 import io.github.jlassiraed.gdpr.core.key.port.out.KeyManagementProvider;
 import java.time.Clock;
 import java.time.Duration;
@@ -18,9 +19,9 @@ import java.util.Set;
  *
  * <p>It does not delay erasure, even across instances: the subject key repository is still read on
  * every operation, so the cached key of an erased subject can no longer be reached. {@link #evict}
- * only removes it from memory sooner.
+ * only removes it from memory sooner: give this object to the cipher as its {@link KeyCache} too.
  */
-public final class CachingKeyManagementProvider implements KeyManagementProvider {
+public final class CachingKeyManagementProvider implements KeyManagementProvider, KeyCache {
 
     private record CachedKey(DataKey key, Instant expiry) {}
 
